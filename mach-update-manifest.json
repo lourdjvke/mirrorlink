@@ -1,0 +1,14 @@
+{
+  "projectSlug": "mirrorlink",
+  "version": "2.2.0",
+  "versionCode": 14,
+  "releasedAt": "2026-12-25T02:46:30.000Z",
+  "entry": "index.html",
+  "keepNativeBridges": true,
+  "notes": [
+    "Linked MirrorLink to Mach Mutable Apps under unified account",
+    "Preserved packageName com.mach.mirrorlink and persistent signing certificate (alias=mach_release)",
+    "Enabled auto-watch live delta updates with full window.Mach native bridge access",
+    "Preserved all 28 existing bridges, 6 alternate icons, and 31 Android permissions"
+  ]
+}

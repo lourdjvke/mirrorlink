@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>MirrorLink</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F8FAFC;
+    --surface-2: #F1F5F9;
+    --surface-hover: #E2E8F0;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --ink: #0F172A;
+    --ink-2: #475569;
+    --ink-3: #94A3B8;
+    --accent: #10B981;
+    --accent-dark: #059669;
+    --accent-soft: #ECFDF5;
+    --blue: #2563EB;
+    --blue-soft: #EFF6FF;
+    --danger: #EF4444;
+    --danger-soft: #FEF2F2;
+    --warn: #F59E0B;
+    --warn-soft: #FFFBEB;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --radius-sm: 10px;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    overscroll-behavior-y: contain;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+
+  /* Loop Liquid Glass — used ONLY on floating chrome (#navTrack, .dc-menu, .mirror-close-btn) */
+  .liquid-glass {
+    position: relative;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    backdrop-filter: url(#liquid-glass-distortion) blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+  }
+
+  /* App Shell */
+  .app-shell {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--safe-top);
+    padding-bottom: calc(92px + var(--safe-bottom));
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .target-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    max-width: 195px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .target-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .target-dot.cloud {
+    background: var(--blue);
+  }
+
+  .target-dot.offline {
+    background: var(--ink-3);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-2);
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.95);
+    background: var(--surface-2);
+  }
+
+  .icon-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .main-content {
+    flex: 1;
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Flat Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 14px;
+  }
+
+  .card-white {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 14px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+
+  .section-sub {
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border-radius: var(--radius-btn);
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--ink);
+    transition: background 0.14s ease, transform 0.12s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #FFFFFF;
+  }
+
+  .btn-accent {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .btn-danger {
+    background: var(--danger-soft);
+    border-color: #FECACA;
+    color: var(--danger);
+  }
+
+  .btn-sm {
+    padding: 7px 11px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+
+  .btn-full {
+    width: 100%;
+  }
+
+  .input, .select, .textarea {
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--ink);
+  }
+
+  .textarea {
+    min-height: 84px;
+    resize: vertical;
+  }
+
+  .label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 5px;
+  }
+
+  /* Quick State Tiles */
+  .tile-btn {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    text-align: left;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+  }
+
+  .tile-btn:active {
+    transform: scale(0.97);
+  }
+
+  .tile-btn.active {
+    background: var(--accent-soft);
+    border-color: #A7F3D0;
+  }
+
+  .tile-btn.active-blue {
+    background: var(--blue-soft);
+    border-color: #BFDBFE;
+  }
+
+  .tile-btn.active-danger {
+    background: var(--danger-soft);
+    border-color: #FECACA;
+  }
+
+  .tile-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+  }
+
+  .tile-btn.active .tile-icon {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .tile-btn.active-blue .tile-icon {
+    background: var(--blue);
+    color: #FFFFFF;
+  }
+
+  .tile-btn.active-danger .tile-icon {
+    background: var(--danger);
+    color: #FFFFFF;
+  }
+
+  .tile-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .tile-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .tile-meta {
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+
+  /* Slider */
+  .range-input {
+    width: 100%;
+    accent-color: var(--ink);
+    height: 6px;
+  }
+
+  /* App Grid Items */
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .app-tile {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    text-align: center;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.14s ease, transform 0.12s ease;
+  }
+
+  .app-tile:active {
+    transform: scale(0.95);
+    background: var(--surface-2);
+  }
+
+  .app-icon-img {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    object-fit: cover;
+    background: var(--surface-2);
+  }
+
+  .app-icon-fallback {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .app-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* List Rows */
+  .list-item {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .list-item-clickable {
+    cursor: pointer;
+    transition: background 0.14s ease;
+  }
+
+  .list-item-clickable:active {
+    background: var(--surface);
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink-2);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Segmented Control */
+  .segmented {
+    display: flex;
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    gap: 3px;
+  }
+
+  .seg-btn {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-align: center;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .seg-btn.active {
+    background: #FFFFFF;
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+
+  /* SMS Chat Bubbles */
+  .msg-bubble {
+    max-width: 82%;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .msg-in {
+    align-self: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+
+  .msg-out {
+    align-self: flex-end;
+    background: var(--ink);
+    color: #FFFFFF;
+  }
+
+  .msg-meta {
+    font-size: 10px;
+    opacity: 0.7;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Gallery Grid */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .gallery-cell {
+    aspect-ratio: 1;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .gallery-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .gallery-badge {
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  /* Floating Bottom Liquid Glass Nav */
+  .nav-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(14px + var(--safe-bottom));
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+
+  #navTrack {
+    pointer-events: auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 390px;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 6px;
+    border-radius: 18px;
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 600;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  }
+
+  .nav-item:active {
+    transform: scale(0.95);
+  }
+
+  .nav-item.active {
+    background: rgba(15, 23, 42, 0.9);
+    color: #FFFFFF;
+  }
+
+  .nav-item svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* Floating Liquid Glass Context Menu (.dc-menu) */
+  .dc-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(15, 23, 42, 0.16);
+    display: none;
+  }
+
+  .dc-backdrop.open {
+    display: block;
+  }
+
+  .dc-menu {
+    position: fixed;
+    z-index: 85;
+    min-width: 210px;
+    max-width: 260px;
+    border-radius: 18px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .dc-menu-title {
+    padding: 7px 10px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-2);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dc-menu-item {
+    width: 100%;
+    text-align: left;
+    padding: 10px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .dc-menu-item:active {
+    background: rgba(15, 23, 42, 0.08);
+  }
+
+  .dc-menu-item.danger {
+    color: var(--danger);
+  }
+
+  /* Sheets & Dialogs */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(15, 23, 42, 0.42);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .sheet-backdrop.open {
+    display: flex;
+  }
+
+  .sheet-panel {
+    width: 100%;
+    max-width: 680px;
+    max-height: 92vh;
+    background: #FFFFFF;
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: var(--safe-bottom);
+  }
+
+  .sheet-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sheet-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .sheet-body {
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Fullscreen Screen Mirroring Viewer */
+  .mirror-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: #0B1120;
+    color: #FFFFFF;
+    display: none;
+    flex-direction: column;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+  }
+
+  .mirror-overlay.open {
+    display: flex;
+  }
+
+  .mirror-stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .mirror-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+  }
+
+  .mirror-close-btn {
+    position: fixed;
+    top: calc(14px + var(--safe-top));
+    right: 14px;
+    z-index: 75;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mirror-hud {
+    position: fixed;
+    top: calc(14px + var(--safe-top));
+    left: 14px;
+    z-index: 74;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 11px;
+    font-weight: 600;
+    color: #E2E8F0;
+  }
+
+  .mirror-bar {
+    background: #0F172A;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .mirror-act {
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .mirror-act:active {
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  /* Custom Flat Modal (Replaces window.alert / confirm / prompt) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: rgba(15, 23, 42, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 360px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: calc(14px + var(--safe-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    z-index: 100;
+    background: var(--ink);
+    color: #FFFFFF;
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    max-width: 90%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .badge-status {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 7px;
+  }
+
+  .badge-ok {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+
+  .badge-warn {
+    background: var(--warn-soft);
+    color: #B45309;
+  }
+
+  .badge-blue {
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+
+  .badge-muted {
+    background: var(--surface-2);
+    color: var(--ink-2);
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    word-break: break-all;
+  }
+
+  .empty-state {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--ink-2);
+    font-size: 13px;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
+  }
+</style>
+</head>
+<body>
+  <!-- Exact Loop Liquid Glass Distortion Filter -->
+  <svg style="display:none" aria-hidden="true">
+    <filter id="liquid-glass-distortion" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.012" numOctaves="2" seed="92" result="noise"/>
+      <feGaussianBlur in="noise" stdDeviation="2" result="blurred"/>
+      <feDisplacementMap in="SourceGraphic" in2="blurred" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <div class="toast" id="toastEl"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-title">MirrorLink</span>
+        <button class="target-btn" id="targetBtn" type="button" onclick="UI.openSheet('settings')">
+          <span class="target-dot" id="targetDot"></span>
+          <span id="targetLabel">This Phone</span>
+        </button>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" type="button" title="Permissions" onclick="UI.openSheet('permissions')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </button>
+        <button class="icon-btn" type="button" title="Settings" onclick="UI.openSheet('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content" id="mainView"></main>
+  </div>
+
+  <!-- Floating Liquid Glass Bottom Navigation -->
+  <div class="nav-wrap">
+    <nav id="navTrack" class="liquid-glass" aria-label="Primary Navigation">
+      <button class="nav-item active" data-tab="home" type="button" onclick="Nav.goTab('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-tab="sms" type="button" onclick="Nav.goTab('sms')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>SMS</span>
+      </button>
+      <button class="nav-item" data-tab="contacts" type="button" onclick="Nav.goTab('contacts')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Contacts</span>
+      </button>
+      <button class="nav-item" data-tab="files" type="button" onclick="Nav.goTab('files')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span>Files</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Floating Liquid Glass Long-Press Context Menu -->
+  <div class="dc-backdrop" id="dcBackdrop" onclick="UI.closeContextMenu()">
+    <div class="dc-menu liquid-glass" id="dcMenu" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- Modal Bottom Sheet (Settings, Permissions, Contact Form, File Preview) -->
+  <div class="sheet-backdrop" id="sheetBackdrop" onclick="UI.closeSheet()">
+    <div class="sheet-panel" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <div class="sheet-title" id="sheetTitle">Settings</div>
+        <button class="icon-btn" type="button" onclick="UI.closeSheet()" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Live Screen Mirroring Viewer (LAN & Cloudflare) -->
+  <div class="mirror-overlay" id="mirrorOverlay">
+    <div class="mirror-hud" id="mirrorHud">Connecting...</div>
+    <button class="mirror-close-btn liquid-glass" type="button" onclick="Mirror.close()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <span>Close</span>
+    </button>
+    <div class="mirror-stage" id="mirrorStage">
+      <img id="mirrorImg" class="mirror-img" alt="Remote Screen" />
+    </div>
+    <div class="mirror-bar">
+      <button class="mirror-act" type="button" onclick="Mirror.sendNav('back')">Back</button>
+      <button class="mirror-act" type="button" onclick="Mirror.sendNav('home')">Home</button>
+      <button class="mirror-act" type="button" onclick="Mirror.sendNav('recents')">Recents</button>
+      <button class="mirror-act" type="button" onclick="Mirror.sendVol('down')">Vol-</button>
+      <button class="mirror-act" type="button" onclick="Mirror.sendVol('up')">Vol+</button>
+      <button class="mirror-act" type="button" onclick="Mirror.toggleShutter()">Shutter</button>
+      <button class="mirror-act" type="button" onclick="Actions.lockTarget()">Lock</button>
+    </div>
+  </div>
+
+  <!-- Clean Flat Dialog Modal (replaces alert/confirm/prompt) -->
+  <div class="modal-backdrop" id="dialogBackdrop" onclick="Dialog.cancel()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="section-title" id="dialogTitle">Confirm</div>
+      <div class="section-sub" id="dialogMsg"></div>
+      <input class="input" id="dialogInput" style="display:none" />
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn btn-sm" type="button" id="dialogCancelBtn" onclick="Dialog.cancel()">Cancel</button>
+        <button class="btn btn-sm btn-primary" type="button" id="dialogOkBtn" onclick="Dialog.confirm()">OK</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  'use strict';
+
+  var M = function(){ return window.Mach || {}; };
+  var HAS_APK = function(){ return !!(M().isMachApk && M().isMachApk()); };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function toast(msg) {
+    var el = document.getElementById('toastEl');
+    if (!el) return;
+    el.textContent = String(msg || '');
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  function haptic(kind) {
+    try { M().haptics && M().haptics.impact && M().haptics.impact(kind || 'light'); } catch(e) {}
+  }
+
+  var STORAGE_HOSTS_KEY = 'mirrorlink_saved_hosts_v2';
+  var STORAGE_ACTIVE_KEY = 'mirrorlink_active_target_v2';
+
+  var State = {
+    hosts: [],
+    activeId: 'local',
+    hostInfo: null,
+    cloudConfig: { enabled: false, workerUrl: '', pairingToken: '', workerName: 'mach-mirrorlink-relay' },
+    cloudStatus: null,
+    telemetry: null,
+    deviceStates: {},
+    schedules: [],
+    apps: [],
+    appsQuery: '',
+    notifs: [],
+    lanPeers: [],
+    trustedPeers: [],
+    smsThreads: [],
+    smsSearch: '',
+    smsMessages: [],
+    smsSims: [],
+    contacts: [],
+    contactsSearch: '',
+    callLogs: [],
+    gallery: [],
+    filesSubMode: 'gallery', // 'gallery' | 'files'
+    fileRoots: [],
+    filesList: [],
+    previewItem: null,
+    permissions: [],
+    lastWorkerTemplate: ''
+  };
+
+  function loadSavedHosts() {
+    try {
+      var raw = localStorage.getItem(STORAGE_HOSTS_KEY);
+      State.hosts = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(State.hosts)) State.hosts = [];
+    } catch(e) { State.hosts = []; }
+    try {
+      State.activeId = localStorage.getItem(STORAGE_ACTIVE_KEY) || 'local';
+    } catch(e) { State.activeId = 'local'; }
+  }
+
+  function saveHosts() {
+    try { localStorage.setItem(STORAGE_HOSTS_KEY, JSON.stringify(State.hosts)); } catch(e) {}
+    try { localStorage.setItem(STORAGE_ACTIVE_KEY, State.activeId); } catch(e) {}
+  }
+
+  function getActiveTarget() {
+    if (!State.activeId || State.activeId === 'local') {
+      return { id: 'local', mode: 'local', label: 'This Phone', hostIp: '', token: '', port: 0 };
+    }
+    var found = State.hosts.find(function(h){ return h.id === State.activeId; });
+    if (!found) {
+      State.activeId = 'local';
+      return { id: 'local', mode: 'local', label: 'This Phone', hostIp: '', token: '', port: 0 };
+    }
+    return found;
+  }
+
+  function targetOpts(extra) {
+    var t = getActiveTarget();
+    var out = Object.assign({}, extra || {});
+    if (t.mode !== 'local') {
+      out.hostIp = t.hostIp;
+      out.token = t.token;
+      if (t.port) out.port = Number(t.port);
+    }
+    return out;
+  }
+
+  function isRemote() {
+    return getActiveTarget().mode !== 'local';
+  }
+
+  function isCloudTarget() {
+    return getActiveTarget().mode === 'cloud';
+  }
+
+  function updateTargetBadge() {
+    var t = getActiveTarget();
+    var lbl = document.getElementById('targetLabel');
+    var dot = document.getElementById('targetDot');
+    if (lbl) lbl.textContent = t.label || (t.mode === 'cloud' ? 'Cloud Phone' : (t.hostIp || 'This Phone'));
+    if (dot) {
+      dot.className = 'target-dot' + (t.mode === 'cloud' ? ' cloud' : '');
+    }
+  }
+
+  /* Custom Dialog Controller (Zero window.alert / confirm / prompt) */
+  var Dialog = {
+    _resolver: null,
+    _isPrompt: false,
+    open: function(opts) {
+      var o = opts || {};
+      document.getElementById('dialogTitle').textContent = o.title || 'Notice';
+      document.getElementById('dialogMsg').textContent = o.message || '';
+      var inp = document.getElementById('dialogInput');
+      var cancelBtn = document.getElementById('dialogCancelBtn');
+      Dialog._isPrompt = !!o.prompt;
+      if (o.prompt) {
+        inp.style.display = 'block';
+        inp.value = o.defaultValue || '';
+        inp.placeholder = o.placeholder || '';
+        setTimeout(function(){ try { inp.focus(); } catch(e) {} }, 40);
+      } else {
+        inp.style.display = 'none';
+      }
+      cancelBtn.style.display = o.alertOnly ? 'none' : 'inline-flex';
+      document.getElementById('dialogOkBtn').textContent = o.okText || 'OK';
+      document.getElementById('dialogBackdrop').classList.add('open');
+      return new Promise(function(res){ Dialog._resolver = res; });
+    },
+    confirm: function() {
+      var inp = document.getElementById('dialogInput');
+      var val = Dialog._isPrompt ? inp.value : true;
+      document.getElementById('dialogBackdrop').classList.remove('open');
+      var r = Dialog._resolver; Dialog._resolver = null;
+      if (r) r(val);
+    },
+    cancel: function() {
+      document.getElementById('dialogBackdrop').classList.remove('open');
+      var r = Dialog._resolver; Dialog._resolver = null;
+      if (r) r(Dialog._isPrompt ? null : false);
+    },
+    isOpen: function() {
+      return document.getElementById('dialogBackdrop').classList.contains('open');
+    }
+  };
+  window.Dialog = Dialog;
+
+  /* URL-Parameter Router + Hardware Back Stack (Mach.navigation) */
+  var Nav = {
+    getParams: function() {
+      if (M().navigation && M().navigation.getParams) return M().navigation.getParams();
+      var sp = new URLSearchParams(window.location.search || '');
+      var o = {};
+      sp.forEach(function(v, k){ o[k] = v; });
+      return o;
+    },
+    route: function() {
+      var p = Nav.getParams();
+      return {
+        tab: (['home', 'sms', 'contacts', 'files'].indexOf(p.tab) >= 0) ? p.tab : 'home',
+        sub: p.sub || '',
+        thread: p.thread || '',
+        dir: p.dir || '',
+        sheet: p.sheet || '',
+        mirror: p.mirror === '1'
+      };
+    },
+    push: function(patch) {
+      if (M().navigation && M().navigation.push) {
+        M().navigation.push(patch);
+      } else {
+        var u = new URL(window.location.href);
+        Object.keys(patch || {}).forEach(function(k){
+          if (patch[k] == null || patch[k] === '') u.searchParams.delete(k);
+          else u.searchParams.set(k, String(patch[k]));
+        });
+        window.history.pushState({}, '', u.pathname + u.search);
+        App.renderFromRoute();
+      }
+    },
+    replace: function(patch) {
+      if (M().navigation && M().navigation.replace) {
+        M().navigation.replace(patch);
+      } else {
+        var u = new URL(window.location.href);
+        Object.keys(patch || {}).forEach(function(k){
+          if (patch[k] == null || patch[k] === '') u.searchParams.delete(k);
+          else u.searchParams.set(k, String(patch[k]));
+        });
+        window.history.replaceState({}, '', u.pathname + u.search);
+        App.renderFromRoute();
+      }
+    },
+    goTab: function(tab) {
+      haptic('light');
+      Nav.push({ tab: tab, sub: '', thread: '', sheet: '', mirror: '' });
+    },
+    back: function() {
+      if (M().navigation && M().navigation.back) return M().navigation.back();
+      window.history.back();
+      return true;
+    }
+  };
+  window.Nav = Nav;
+
+  /* UI Overlays & Floating Context Menu */
+  var UI = {
+    openSheet: function(name) {
+      haptic('light');
+      Nav.push({ sheet: name });
+    },
+    closeSheet: function() {
+      var r = Nav.route();
+      if (!r.sheet) return;
+      if (M().navigation && M().navigation.canGoBack && M().navigation.canGoBack()) {
+        window.history.back();
+      } else {
+        Nav.replace({ sheet: '' });
+      }
+    },
+    openContextMenu: function(x, y, title, items) {
+      haptic('medium');
+      var menu = document.getElementById('dcMenu');
+      var html = '<div class="dc-menu-title">' + esc(title) + '</div>';
+      items.forEach(function(it, idx){
+        html += '<button class="dc-menu-item' + (it.danger ? ' danger' : '') + '" type="button" data-dc-idx="' + idx + '">' + esc(it.label) + '</button>';
+      });
+      menu.innerHTML = html;
+      items.forEach(function(it, idx){
+        var btn = menu.querySelector('[data-dc-idx="' + idx + '"]');
+        if (btn) btn.onclick = function(){ UI.closeContextMenu(); it.onClick && it.onClick(); };
+      });
+      var bd = document.getElementById('dcBackdrop');
+      bd.classList.add('open');
+      var mw = 228, mh = 44 + items.length * 40;
+      var left = Math.min(Math.max(12, x - mw / 2), window.innerWidth - mw - 12);
+      var top = Math.min(Math.max(12, y - 16), window.innerHeight - mh - 18);
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+    },
+    closeContextMenu: function() {
+      document.getElementById('dcBackdrop').classList.remove('open');
+    },
+    isContextMenuOpen: function() {
+      return document.getElementById('dcBackdrop').classList.contains('open');
+    }
+  };
+  window.UI = UI;
+
+  /* Live Screen Mirroring Controller (Wi-Fi LAN + Cloudflare Polled Relay) */
+  var Mirror = {
+    _active: false,
+    _timer: null,
+    _fpsCount: 0,
+    _fpsLast: 0,
+    _fps: 0,
+    _touchDown: null,
+    _touchT0: 0,
+    open: function() {
+      haptic('medium');
+      Nav.push({ mirror: '1' });
+    },
+    close: function() {
+      Mirror.stopLoop();
+      var r = Nav.route();
+      if (r.mirror) {
+        if (M().navigation && M().navigation.canGoBack && M().navigation.canGoBack()) {
+          window.history.back();
+        } else {
+          Nav.replace({ mirror: '' });
+        }
+      }
+    },
+    syncWithRoute: function(isOpen) {
+      var el = document.getElementById('mirrorOverlay');
+      if (!el) return;
+      if (isOpen) {
+        el.classList.add('open');
+        if (!Mirror._active) Mirror.startLoop();
+      } else {
+        el.classList.remove('open');
+        Mirror.stopLoop();
+      }
+    },
+    startLoop: function() {
+      Mirror._active = true;
+      Mirror._fpsCount = 0;
+      Mirror._fpsLast = Date.now();
+      var img = document.getElementById('mirrorImg');
+      var hud = document.getElementById('mirrorHud');
+      var t = getActiveTarget();
+
+      // If mirroring Local device, ensure capture is started if possible
+      if (t.mode === 'local' && M().screen && M().screen.getMetrics) {
+        M().screen.getMetrics().then(function(st){
+          if (hud) hud.textContent = st && st.active ? 'Local Preview Live' : 'Local Capture Idle';
+        });
+      }
+
+      var tick = function() {
+        if (!Mirror._active) return;
+        if (t.mode === 'local') {
+          if (M().screen && M().screen.getFrame) {
+            M().screen.getFrame({ includeDataUrl: true }).then(function(res){
+              if (!Mirror._active) return;
+              if (res && res.ok && res.dataUrl && img) {
+                img.src = res.dataUrl;
+                Mirror._markFrame('Local');
+              } else if (M().screen && M().screen.captureFallback) {
+                M().screen.captureFallback({}).then(function(fb){
+                  if (Mirror._active && fb && fb.ok && fb.dataUrl && img) {
+                    img.src = fb.dataUrl;
+                    Mirror._markFrame('Local Fallback');
+                  } else if (hud) {
+                    hud.textContent = 'Enable Screen Capture or Accessibility to preview';
+                  }
+                });
+              }
+              Mirror._timer = setTimeout(tick, 220);
+            }).catch(function(){ Mirror._timer = setTimeout(tick, 400); });
+            return;
+          }
+          Mirror._timer = setTimeout(tick, 500);
+          return;
+        }
+
+        // Remote LAN or Cloudflare Worker frame fetch
+        var url = (M().screen && M().screen.getFrameUrl)
+          ? M().screen.getFrameUrl(t.hostIp, t.port || (t.mode === 'cloud' ? 443 : 47894), t.token)
+          : '';
+        if (!url) { Mirror._timer = setTimeout(tick, 600); return; }
+
+        fetch(url, { cache: 'no-store' }).then(function(r){
+          if (!r.ok) {
+            if (r.status === 404 && t.mode === 'lan' && M().screen && M().screen.getLightweightUrl) {
+              return fetch(M().screen.getLightweightUrl(t.hostIp, t.port || 47894, t.token), { cache: 'no-store' });
+            }
+            throw new Error('HTTP ' + r.status);
+          }
+          return r;
+        }).then(function(r){
+          if (!r || !r.ok) throw new Error('No frame');
+          return r.blob();
+        }).then(function(blob){
+          if (!Mirror._active || !img) return;
+          var objUrl = URL.createObjectURL(blob);
+          var prev = img._prevBlobUrl;
+          img._prevBlobUrl = objUrl;
+          img.onload = function(){ if (prev) try { URL.revokeObjectURL(prev); } catch(e) {} };
+          img.src = objUrl;
+          Mirror._markFrame(t.mode === 'cloud' ? 'Cloudflare' : 'Wi-Fi LAN');
+          Mirror._timer = setTimeout(tick, t.mode === 'cloud' ? 140 : 75);
+        }).catch(function(err){
+          if (hud) hud.textContent = (t.mode === 'cloud' ? 'Cloud Relay: ' : 'LAN: ') + ((err && err.message) || 'Waiting for frame...');
+          Mirror._timer = setTimeout(tick, 500);
+        });
+      };
+      tick();
+    },
+    _markFrame: function(label) {
+      Mirror._fpsCount++;
+      var now = Date.now();
+      if (now - Mirror._fpsLast >= 1000) {
+        Mirror._fps = Math.round((Mirror._fpsCount * 1000) / (now - Mirror._fpsLast));
+        Mirror._fpsCount = 0;
+        Mirror._fpsLast = now;
+      }
+      var hud = document.getElementById('mirrorHud');
+      if (hud) hud.textContent = label + ' • ' + Mirror._fps + ' fps';
+    },
+    stopLoop: function() {
+      Mirror._active = false;
+      clearTimeout(Mirror._timer);
+      Mirror._timer = null;
+    },
+    sendNav: function(cmd) {
+      haptic('light');
+      var t = getActiveTarget();
+      if (t.mode === 'local') {
+        if (M().input && M().input[cmd]) M().input[cmd]();
+        return;
+      }
+      if (M().control && M().control.sendInput) {
+        M().control.sendInput(cmd, {}, t.hostIp, t.token, t.port || (t.mode === 'cloud' ? 443 : 47894));
+      }
+    },
+    sendVol: function(dir) {
+      haptic('light');
+      var t = getActiveTarget();
+      if (t.mode === 'local') {
+        if (M().input && M().input.adjustVolume) M().input.adjustVolume(dir);
+        return;
+      }
+      if (M().control && M().control.sendInput) {
+        M().control.sendInput('volume', { direction: dir }, t.hostIp, t.token, t.port || (t.mode === 'cloud' ? 443 : 47894));
+      }
+    },
+    toggleShutter: function() {
+      var next = !(State.deviceStates && State.deviceStates.shutter);
+      Actions.setShutter(next);
+    }
+  };
+  window.Mirror = Mirror;
+
+  /* Bind Touch Gestures on Mirror Stage */
+  (function bindMirrorTouch(){
+    var stage = document.getElementById('mirrorStage');
+    var img = document.getElementById('mirrorImg');
+    if (!stage || !img) return;
+    function normPt(clientX, clientY) {
+      var rect = img.getBoundingClientRect();
+      if (!rect.width || !rect.height) rect = stage.getBoundingClientRect();
+      var nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      var ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      return { nx: Number(nx.toFixed(4)), ny: Number(ny.toFixed(4)) };
+    }
+    stage.addEventListener('pointerdown', function(ev){
+      Mirror._touchDown = normPt(ev.clientX, ev.clientY);
+      Mirror._touchT0 = Date.now();
+    });
+    stage.addEventListener('pointerup', function(ev){
+      if (!Mirror._touchDown) return;
+      var up = normPt(ev.clientX, ev.clientY);
+      var dt = Date.now() - Mirror._touchT0;
+      var down = Mirror._touchDown;
+      Mirror._touchDown = null;
+      var dist = Math.hypot(up.nx - down.nx, up.ny - down.ny);
+      var t = getActiveTarget();
+      if (dist > 0.04) {
+        var swipeArgs = { x1: down.nx, y1: down.ny, x2: up.nx, y2: up.ny, normalized: true, durationMs: Math.min(900, Math.max(120, dt)) };
+        if (t.mode === 'local') M().input && M().input.swipe && M().input.swipe(swipeArgs);
+        else M().control && M().control.sendInput('swipe', swipeArgs, t.hostIp, t.token, t.port || (t.mode === 'cloud' ? 443 : 47894));
+      } else if (dt > 480) {
+        var lpArgs = { nx: up.nx, ny: up.ny, durationMs: Math.min(1200, dt) };
+        if (t.mode === 'local') M().input && M().input.longPress && M().input.longPress(lpArgs);
+        else M().control && M().control.sendInput('longPress', lpArgs, t.hostIp, t.token, t.port || (t.mode === 'cloud' ? 443 : 47894));
+      } else {
+        var tapArgs = { nx: up.nx, ny: up.ny };
+        if (t.mode === 'local') M().input && M().input.tap && M().input.tap(tapArgs);
+        else M().control && M().control.sendInput('tap', tapArgs, t.hostIp, t.token, t.port || (t.mode === 'cloud' ? 443 : 47894));
+      }
+    });
+  })();
+
+  /* Native & Remote Bridge Actions */
+  var Actions = {
+    refreshHostServices: async function() {
+      if (!HAS_APK()) return;
+      try { M().filesStream && M().filesStream.startServer && await M().filesStream.startServer({}); } catch(e) {}
+      try { M().control && M().control.init && M().control.init({ hostMode: true }); } catch(e) {}
+      try { M().background && M().background.ensureUnrestricted && await M().background.ensureUnrestricted(); } catch(e) {}
+      toast('Host LAN & Stream services active');
+      await App.loadHomeData();
+      App.renderMain();
+    },
+    startLocalCapture: async function() {
+      if (!HAS_APK()) { toast('APK required for screen capture'); return; }
+      var res = await M().screen.requestPermission();
+      toast(res && (res.granted || res.active || res.ok) ? 'Screen capture started' : 'Capture permission needed');
+      await App.loadHomeData();
+      App.renderMain();
+    },
+    toggleState: async function(key) {
+      haptic('light');
+      var cur = !!State.deviceStates[key];
+      var res = await M().device.setState(key, !cur, targetOpts());
+      if (res && res.ok !== false) {
+        State.deviceStates[key] = !cur;
+        toast(key.toUpperCase() + ': ' + (!cur ? 'ON' : 'OFF'));
+      } else {
+        toast((res && res.error) || ('Unable to toggle ' + key));
+      }
+      App.renderMain();
+    },
+    setVolume: async function(val) {
+      var n = Number(val || 0);
+      State.deviceStates.volume = n;
+      var res = await M().device.setVolume(n, targetOpts({ stream: 'music' }));
+      if (res && res.error) toast(res.error);
+    },
+    ringFindMyDevice: async function(mode) {
+      haptic('medium');
+      var res = await M().device.findMyDevice(targetOpts({ mode: mode || 'ring' }));
+      toast(res && res.ok !== false ? (mode === 'stop' ? 'Alarm stopped' : 'Ringing device...') : (res && res.error || 'Failed'));
+    },
+    setShutter: async function(enabled) {
+      haptic('medium');
+      var res = await M().device.setShutter(enabled, targetOpts({ durationMs: 0, stealth: true }));
+      if (res && res.ok !== false) {
+        State.deviceStates.shutter = !!enabled;
+        toast(enabled ? 'Ephemeral Shutter ON' : 'Shutter OFF');
+      } else {
+        toast((res && res.error) || 'Overlay permission needed for shutter');
+      }
+      App.renderMain();
+    },
+    lockTarget: async function() {
+      var ok = await Dialog.open({ title: 'Lock Screen', message: 'Lock the target device immediately?', okText: 'Lock Now' });
+      if (!ok) return;
+      haptic('heavy');
+      var res = await M().device.lock(targetOpts());
+      toast(res && res.ok ? 'Device locked' : ((res && res.error) || 'Enable Device Admin or Accessibility to lock'));
+    },
+    shutdownTarget: async function() {
+      var ok = await Dialog.open({ title: 'Power / Shutdown Menu', message: 'Open system power menu on the target device?', okText: 'Trigger' });
+      if (!ok) return;
+      haptic('heavy');
+      var res = await M().device.shutdown(targetOpts());
+      toast(res && res.ok ? 'Power dialog triggered' : ((res && res.error) || 'Accessibility required for power dialog'));
+    },
+    syncClipboardToRemote: async function() {
+      var txt = await Dialog.open({ title: 'Send Clipboard Text', message: 'Text to copy onto target phone clipboard:', prompt: true, placeholder: 'Paste text...' });
+      if (txt == null || txt === '') return;
+      var t = getActiveTarget();
+      var res = await M().control.setClipboard(txt, t.mode === 'local' ? '' : t.hostIp, t.token, t.port || (t.mode === 'cloud' ? 443 : 47894));
+      toast(res && res.ok ? 'Clipboard updated' : ((res && res.error) || 'Failed'));
+    },
+    readRemoteClipboard: async function() {
+      var t = getActiveTarget();
+      var res = await M().control.getClipboard(t.mode === 'local' ? '' : t.hostIp, t.token, t.port || (t.mode === 'cloud' ? 443 : 47894));
+      if (res && res.ok) {
+        await Dialog.open({ title: 'Target Clipboard', message: res.text || '(Clipboard empty)', alertOnly: true });
+      } else {
+        toast((res && res.error) || 'Clipboard read unavailable');
+      }
+    },
+    saveSchedule: async function(kind, enabled, time) {
+      var opts = targetOpts({ kind: kind, enabled: enabled, time: time });
+      var res = await M().device.setSchedule(opts);
+      if (res && res.ok !== false) {
+        toast('Schedule saved');
+        await App.loadSchedules();
+        App.renderMain();
+      } else {
+        toast((res && res.error) || 'Failed to save schedule');
+      }
+    },
+    launchApp: async function(pkg) {
+      var t = getActiveTarget();
+      var res = await M().control.launchApp(pkg, t.mode === 'local' ? '' : t.hostIp, t.token, t.port || (t.mode === 'cloud' ? 443 : 47896));
+      toast(res && res.ok ? 'Launched' : ((res && res.error) || 'Launch failed'));
+    },
+    appInfo: async function(pkg) {
+      var t = getActiveTarget();
+      var res = await M().control.openAppInfo(pkg, t.mode === 'local' ? '' : t.hostIp, t.token, t.port || (t.mode === 'cloud' ? 443 : 47896));
+      toast(res && res.ok ? 'Opened App Info' : ((res && res.error) || 'Failed'));
+    },
+    uninstallApp: async function(pkg, label) {
+      var ok = await Dialog.open({ title: 'Uninstall App', message: 'Prompt uninstall for ' + (label || pkg) + '?', okText: 'Uninstall' });
+      if (!ok) return;
+      var t = getActiveTarget();
+      var res = await M().control.uninstallApp(pkg, t.mode === 'local' ? '' : t.hostIp, t.token, t.port || (t.mode === 'cloud' ? 443 : 47896));
+      toast(res && res.ok ? 'Uninstall triggered' : ((res && res.error) || 'Failed'));
+    },
+    installApkFlow: async function() {
+      if (!isRemote() && M().device && M().device.pickAndInstallApk) {
+        var r = await M().device.pickAndInstallApk();
+        toast(r && r.ok ? 'Installer opened' : ((r && r.error) || 'Cancelled'));
+        return;
+      }
+      var p = await Dialog.open({ title: 'Install APK on Remote Device', message: 'Enter APK file path on remote storage:', prompt: true, placeholder: '/sdcard/Download/app.apk' });
+      if (!p) return;
+      var res = await M().device.installApk(p, targetOpts());
+      toast(res && res.ok ? 'Install prompt opened on remote phone' : ((res && res.error) || 'Install failed'));
+    },
+    dismissNotif: async function(key) {
+      var res = await M().notifications.dismissActive(key, targetOpts());
+      if (res && res.ok !== false) {
+        State.notifs = State.notifs.filter(function(n){ return n.key !== key; });
+        App.renderMain();
+      } else {
+        toast((res && res.error) || 'Dismiss failed');
+      }
+    },
+    clearAllNotifs: async function() {
+      var res = await M().notifications.clearAllActive(targetOpts());
+      if (res && res.ok !== false) {
+        State.notifs = [];
+        toast('Notification shade cleared');
+        App.renderMain();
+      } else {
+        toast((res && res.error) || 'Clear failed');
+      }
+    },
+    sendSmsReply: async function(to, body, simSlot) {
+      if (!to || !body) { toast('Recipient & message required'); return; }
+      var opts = targetOpts({ to: to, message: body });
+      if (simSlot !== '' && simSlot != null) opts.simSlot = Number(simSlot);
+      var res = await M().smsGateway.send(opts);
+      if (res && res.ok) {
+        toast('SMS sent');
+        return true;
+      }
+      toast((res && res.error) || 'SMS send failed (check SEND_SMS permission)');
+      return false;
+    },
+    deleteSms: async function(opts) {
+      var ok = await Dialog.open({ title: 'Delete SMS', message: 'Delete selected SMS message/thread?', okText: 'Delete' });
+      if (!ok) return false;
+      var t = getActiveTarget();
+      var res = (t.mode === 'local')
+        ? await M().smsStream.deleteLocal(opts)
+        : await M().smsStream.deleteRemote(t.hostIp, opts, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+      toast(res && res.ok ? 'Deleted' : ((res && res.error) || 'Android requires Default SMS app role to delete SMS'));
+      return !!(res && res.ok);
+    },
+    createContact: async function(name, phone, email) {
+      if (!name || !phone) { toast('Name and phone are required'); return; }
+      var t = getActiveTarget();
+      var payload = { name: name, phone: phone, email: email || '' };
+      var res = (t.mode === 'local')
+        ? await M().contactsStream.createLocal(payload)
+        : await M().contactsStream.createRemote(t.hostIp, payload, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+      if (res && res.ok) {
+        toast('Contact added');
+        UI.closeSheet();
+        await App.loadContacts();
+        App.renderMain();
+      } else {
+        toast((res && res.error) || 'Failed adding contact');
+      }
+    },
+    deleteContact: async function(id, name) {
+      var ok = await Dialog.open({ title: 'Delete Contact', message: 'Delete ' + (name || 'this contact') + '?', okText: 'Delete' });
+      if (!ok) return;
+      var t = getActiveTarget();
+      var res = (t.mode === 'local')
+        ? await M().contactsStream.deleteLocal(id)
+        : await M().contactsStream.deleteRemote(t.hostIp, id, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+      if (res && res.ok) {
+        toast('Contact deleted');
+        await App.loadContacts();
+        App.renderMain();
+      } else {
+        toast((res && res.error) || 'Delete failed');
+      }
+    },
+    deleteCallLog: async function(id) {
+      var ok = await Dialog.open({ title: 'Delete Call Log', message: 'Remove this call log entry?', okText: 'Delete' });
+      if (!ok) return;
+      var t = getActiveTarget();
+      var res = (t.mode === 'local')
+        ? await M().contactsStream.deleteLocalCallLogs([id])
+        : await M().contactsStream.deleteRemoteCallLogs(t.hostIp, [id], t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+      if (res && res.ok) {
+        toast('Call log deleted');
+        await App.loadCallLogs();
+        App.renderMain();
+      } else {
+        toast((res && res.error) || 'Delete call log failed (WRITE_CALL_LOG)');
+      }
+    },
+    renameFile: async function(itemPath, currentName) {
+      var nextName = await Dialog.open({ title: 'Rename File', message: 'Enter new filename:', prompt: true, defaultValue: currentName || '' });
+      if (!nextName || nextName === currentName) return;
+      var t = getActiveTarget();
+      var res = (t.mode === 'local')
+        ? await M().filesStream.renameLocalFile(itemPath, nextName)
+        : await M().filesStream.renameRemoteFile(t.hostIp, itemPath, nextName, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+      if (res && res.ok) {
+        toast('Renamed');
+        await App.loadFiles(Nav.route().dir);
+        App.renderMain();
+      } else {
+        toast((res && res.error) || 'Rename failed');
+      }
+    },
+    deleteFile: async function(itemPath, name) {
+      var ok = await Dialog.open({ title: 'Delete File', message: 'Permanently delete ' + (name || itemPath) + '?', okText: 'Delete' });
+      if (!ok) return;
+      var t = getActiveTarget();
+      var res = (t.mode === 'local')
+        ? await M().filesStream.deleteLocalFile(itemPath)
+        : await M().filesStream.deleteRemoteFile(t.hostIp, itemPath, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+      if (res && res.ok) {
+        toast('Deleted');
+        if (Nav.route().sheet === 'filePreview') UI.closeSheet();
+        await App.loadFiles(Nav.route().dir);
+        App.renderMain();
+      } else {
+        toast((res && res.error) || 'Delete failed (check All Files Access)');
+      }
+    },
+    uploadPickedFile: async function(file, dir) {
+      if (!file) return;
+      var t = getActiveTarget();
+      if (t.mode === 'local') { toast('Select a remote phone to upload files'); return; }
+      toast('Uploading ' + file.name + '...');
+      var buf = await file.arrayBuffer();
+      var res = await M().filesStream.uploadRemoteFile(t.hostIp, dir || '/sdcard/Download', file.name, buf, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+      if (res && res.ok) {
+        toast('Uploaded ' + file.name);
+        await App.loadFiles(dir);
+        App.renderMain();
+      } else {
+        toast((res && res.error) || 'Upload failed');
+      }
+    }
+  };
+  window.Actions = Actions;
+
+  /* Data Loaders & App Renderer */
+  var App = {
+    init: function() {
+      loadSavedHosts();
+      updateTargetBadge();
+
+      if (M().navigation && M().navigation.onRouteChange) {
+        M().navigation.onRouteChange(function(){ App.renderFromRoute(); });
+      }
+      if (M().navigation && M().navigation.onBack) {
+        M().navigation.onBack(function(){
+          if (Dialog.isOpen()) { Dialog.cancel(); return true; }
+          if (UI.isContextMenuOpen()) { UI.closeContextMenu(); return true; }
+          var r = Nav.route();
+          if (r.mirror) { Mirror.close(); return true; }
+          if (r.sheet) { UI.closeSheet(); return true; }
+          if (r.thread) { Nav.backOrClean({ thread: '' }); return true; }
+          if (r.sub) { Nav.backOrClean({ sub: '' }); return true; }
+          if (r.dir && r.tab === 'files') {
+            var parts = r.dir.split('/').filter(Boolean);
+            if (parts.length > 1) {
+              Nav.replace({ dir: '/' + parts.slice(0, -1).join('/') });
+              return true;
+            }
+          }
+          if (r.tab !== 'home') { Nav.goTab('home'); return true; }
+          return false;
+        });
+      }
+
+      // Ensure local host servers & permissions listeners
+      document.addEventListener('visibilitychange', function(){
+        if (!document.hidden && Nav.route().sheet === 'permissions') App.loadPermissions().then(App.renderSheet);
+      });
+      if (M().wifi && M().wifi.onPeer) {
+        M().wifi.onPeer(function(peer){
+          if (!peer || !peer.ip) return;
+          var idx = State.lanPeers.findIndex(function(p){ return p.ip === peer.ip; });
+          if (idx >= 0) State.lanPeers[idx] = peer; else State.lanPeers.push(peer);
+          if (Nav.route().sheet === 'settings') App.renderSheet();
+        });
+      }
+
+      App.bootstrapLocal().finally(function(){
+        App.renderFromRoute();
+      });
+    },
+
+    bootstrapLocal: async function() {
+      if (HAS_APK()) {
+        try { State.hostInfo = await M().trust.getHostInfo(); } catch(e) {}
+        try { State.cloudConfig = await M().cloud.getConfig(); } catch(e) {}
+        try { State.cloudStatus = await M().cloud.getStatus(); } catch(e) {}
+        try { M().filesStream && M().filesStream.startServer && M().filesStream.startServer({}); } catch(e) {}
+        try { M().control && M().control.init && M().control.init({ hostMode: true }); } catch(e) {}
+      }
+    },
+
+    renderFromRoute: async function() {
+      var r = Nav.route();
+      updateTargetBadge();
+
+      // Active bottom nav item
+      document.querySelectorAll('#navTrack .nav-item').forEach(function(btn){
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === r.tab);
+      });
+
+      // Fullscreen mirror overlay
+      Mirror.syncWithRoute(r.mirror);
+
+      // Sheet overlay
+      var sb = document.getElementById('sheetBackdrop');
+      if (r.sheet) {
+        sb.classList.add('open');
+        App.loadSheetData(r.sheet).then(function(){ App.renderSheet(); });
+        App.renderSheet();
+      } else {
+        sb.classList.remove('open');
+      }
+
+      // Main tab view
+      App.loadTabData(r).then(function(){ App.renderMain(); });
+      App.renderMain();
+    },
+
+    loadTabData: async function(r) {
+      if (r.tab === 'home') {
+        if (r.sub === 'notifications') await App.loadNotifications();
+        else if (r.sub === 'scheduler') await App.loadSchedules();
+        else await App.loadHomeData();
+      } else if (r.tab === 'sms') {
+        if (r.thread) await App.loadSmsMessages(r.thread);
+        else await App.loadSmsThreads();
+        if (r.sub === 'compose' || r.thread) await App.loadSmsSims();
+      } else if (r.tab === 'contacts') {
+        if (r.sub === 'calls') await App.loadCallLogs();
+        else await App.loadContacts();
+      } else if (r.tab === 'files') {
+        if (State.filesSubMode === 'files' || r.dir) await App.loadFiles(r.dir);
+        else await App.loadGallery();
+      }
+    },
+
+    loadHomeData: async function() {
+      var t = getActiveTarget();
+      if (t.mode === 'local' && !HAS_APK()) return;
+      try {
+        var st = await M().device.getStates(targetOpts());
+        if (st && st.ok !== false) State.deviceStates = Object.assign({}, State.deviceStates, st.states || st);
+      } catch(e) {}
+      try {
+        var tel = await M().control.getTelemetry(t.mode === 'local' ? '' : t.hostIp, t.token, t.port || (t.mode === 'cloud' ? 443 : 47896));
+        if (tel && tel.ok !== false) State.telemetry = tel;
+      } catch(e) {}
+      try {
+        var appsRes = await M().control.listApps(t.mode === 'local' ? '' : t.hostIp, t.token, t.port || (t.mode === 'cloud' ? 443 : 47896));
+        if (appsRes && Array.isArray(appsRes.apps)) State.apps = appsRes.apps;
+      } catch(e) {}
+    },
+    loadNotifications: async function() {
+      var res = await M().notifications.listActive(targetOpts());
+      if (res && Array.isArray(res.notifications)) State.notifs = res.notifications;
+    },
+    loadSchedules: async function() {
+      var res = await M().device.getSchedules(targetOpts());
+      if (res && Array.isArray(res.schedules)) State.schedules = res.schedules;
+    },
+    loadSmsThreads: async function() {
+      var t = getActiveTarget();
+      if (t.mode === 'local') {
+        var r = await M().smsStream.getLocal({ limit: 80, q: State.smsSearch });
+        State.smsThreads = (r && r.messages) || [];
+      } else {
+        var r2 = State.smsSearch
+          ? await M().smsStream.searchRemote(t.hostIp, { q: State.smsSearch, limit: 60 }, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token)
+          : await M().smsStream.listRemoteThreads(t.hostIp, { limit: 60 }, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+        State.smsThreads = (r2 && (r2.threads || r2.messages)) || [];
+      }
+    },
+    loadSmsMessages: async function(threadOrAddr) {
+      var t = getActiveTarget();
+      if (t.mode === 'local') {
+        var r = await M().smsStream.getLocal({ threadId: threadOrAddr, limit: 120 });
+        State.smsMessages = (r && r.messages) || [];
+      } else {
+        var opts = /^\d+$/.test(threadOrAddr) ? { threadId: threadOrAddr, limit: 120 } : { address: threadOrAddr, limit: 120 };
+        var r2 = await M().smsStream.listRemoteMessages(t.hostIp, opts, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+        State.smsMessages = (r2 && r2.messages) || [];
+      }
+    },
+    loadSmsSims: async function() {
+      if (HAS_APK() && M().smsGateway && M().smsGateway.listSims) {
+        var r = await M().smsGateway.listSims();
+        if (r && Array.isArray(r.sims)) State.smsSims = r.sims;
+      }
+    },
+    loadContacts: async function() {
+      var t = getActiveTarget();
+      var r = (t.mode === 'local')
+        ? await M().contactsStream.getLocal({ q: State.contactsSearch, limit: 250 })
+        : await M().contactsStream.listRemote(t.hostIp, { q: State.contactsSearch, limit: 250 }, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+      if (r && Array.isArray(r.contacts)) State.contacts = r.contacts;
+    },
+    loadCallLogs: async function() {
+      var t = getActiveTarget();
+      var r = (t.mode === 'local')
+        ? await M().contactsStream.getLocalCallLogs({ q: State.contactsSearch, limit: 120 })
+        : await M().contactsStream.listRemoteCallLogs(t.hostIp, { q: State.contactsSearch, limit: 120 }, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+      if (r && Array.isArray(r.logs)) State.callLogs = r.logs;
+    },
+    loadGallery: async function() {
+      var t = getActiveTarget();
+      var r = (t.mode === 'local')
+        ? await M().filesStream.getLocalGallery({ limit: 90 })
+        : await M().filesStream.listRemoteGallery(t.hostIp, { limit: 90 }, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+      if (r && Array.isArray(r.items)) State.gallery = r.items;
+    },
+    loadFiles: async function(dir) {
+      var t = getActiveTarget();
+      var rootsRes = (t.mode === 'local')
+        ? await M().filesStream.listLocalRoots()
+        : await M().filesStream.listRemoteRoots(t.hostIp, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+      if (rootsRes && Array.isArray(rootsRes.roots)) State.fileRoots = rootsRes.roots;
+      var targetDir = dir || (State.fileRoots[0] && State.fileRoots[0].path) || '/sdcard';
+      var listRes = (t.mode === 'local')
+        ? await M().filesStream.listLocalFiles(targetDir)
+        : await M().filesStream.listRemoteFiles(t.hostIp, targetDir, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token);
+      if (listRes && Array.isArray(listRes.items)) State.filesList = listRes.items;
+    },
+    loadSheetData: async function(sheet) {
+      if (sheet === 'permissions' && HAS_APK() && M().permissions) {
+        var r = await M().permissions.getAll();
+        if (r && Array.isArray(r.permissions)) State.permissions = r.permissions;
+      } else if (sheet === 'settings' && HAS_APK()) {
+        try { State.hostInfo = await M().trust.getHostInfo(); } catch(e) {}
+        try { State.trustedPeers = await M().trust.getPeers(); } catch(e) {}
+        try { State.cloudConfig = await M().cloud.getConfig(); } catch(e) {}
+        try { State.cloudStatus = await M().cloud.getStatus(); } catch(e) {}
+        try { M().wifi && M().wifi.discover && M().wifi.discover({ timeoutMs: 2500 }); } catch(e) {}
+      }
+    },
+    loadPermissions: async function() {
+      if (HAS_APK() && M().permissions) {
+        var r = await M().permissions.getAll();
+        if (r && Array.isArray(r.permissions)) State.permissions = r.permissions;
+      }
+    },
+
+    renderMain: function() {
+      var r = Nav.route();
+      var el = document.getElementById('mainView');
+      if (!el) return;
+      if (r.tab === 'home') {
+        if (r.sub === 'notifications') el.innerHTML = renderNotificationsSub();
+        else if (r.sub === 'scheduler') el.innerHTML = renderSchedulerSub();
+        else if (r.sub === 'apps') el.innerHTML = renderAppsSub();
+        else el.innerHTML = renderHomeTab();
+      } else if (r.tab === 'sms') {
+        if (r.sub === 'compose') el.innerHTML = renderSmsCompose();
+        else if (r.thread) el.innerHTML = renderSmsThread(r.thread);
+        else el.innerHTML = renderSmsList();
+      } else if (r.tab === 'contacts') {
+        el.innerHTML = renderContactsTab(r.sub === 'calls');
+      } else if (r.tab === 'files') {
+        el.innerHTML = renderFilesTab(r.dir);
+      }
+    },
+
+    renderSheet: function() {
+      var r = Nav.route();
+      var titleEl = document.getElementById('sheetTitle');
+      var bodyEl = document.getElementById('sheetBody');
+      if (!r.sheet || !bodyEl) return;
+      if (r.sheet === 'settings') {
+        titleEl.textContent = 'Connections & Settings';
+        bodyEl.innerHTML = renderSettingsSheet();
+      } else if (r.sheet === 'permissions') {
+        titleEl.textContent = 'System Layer Permissions';
+        bodyEl.innerHTML = renderPermissionsSheet();
+      } else if (r.sheet === 'contactNew') {
+        titleEl.textContent = 'New Contact';
+        bodyEl.innerHTML = renderNewContactSheet();
+      } else if (r.sheet === 'filePreview') {
+        titleEl.textContent = (State.previewItem && State.previewItem.name) || 'Preview';
+        bodyEl.innerHTML = renderFilePreviewSheet();
+      }
+    }
+  };
+
+  Nav.backOrClean = function(clearPatch) {
+    if (M().navigation && M().navigation.canGoBack && M().navigation.canGoBack()) {
+      window.history.back();
+    } else {
+      Nav.replace(clearPatch);
+    }
+  };
+
+  /* -------------------- View Renderers -------------------- */
+
+  function renderHomeTab() {
+    var t = getActiveTarget();
+    var st = State.deviceStates || {};
+    var tel = State.telemetry || {};
+    var bat = tel.battery != null ? (tel.battery + '% Battery') : (t.mode === 'cloud' ? 'Cloudflare Relay' : (t.mode === 'lan' ? 'Wi-Fi LAN' : 'Local Device'));
+    var vol = st.volume != null ? Number(st.volume) : 50;
+
+    var appsFiltered = State.apps || [];
+    if (State.appsQuery) {
+      var q = State.appsQuery.toLowerCase();
+      appsFiltered = appsFiltered.filter(function(a){
+        return (a.label || '').toLowerCase().indexOf(q) >= 0 || (a.packageName || '').toLowerCase().indexOf(q) >= 0;
+      });
+    }
+    var appsPreview = appsFiltered.slice(0, 12);
+
+    var html = '';
+
+    // Hero Mirror & Status Card
+    html += '<div class="card-white">' +
+      '<div class="row-between" style="margin-bottom:10px;">' +
+        '<div>' +
+          '<div class="section-title" style="font-size:15px;">' + esc(t.label) + '</div>' +
+          '<div class="section-sub">' + esc(bat) + (tel.model ? (' • ' + esc(tel.model)) : '') + '</div>' +
+        '</div>' +
+        '<span class="badge-status ' + (t.mode === 'cloud' ? 'badge-blue' : 'badge-ok') + '">' +
+          (t.mode === 'cloud' ? 'Cloud Internet' : (t.mode === 'lan' ? 'Wi-Fi LAN' : 'This Phone')) +
+        '</span>' +
+      '</div>' +
+      '<div class="grid-2">' +
+        '<button class="btn btn-primary" type="button" onclick="Mirror.open()">Screen Mirror</button>' +
+        (t.mode === 'local'
+          ? '<button class="btn" type="button" onclick="Actions.startLocalCapture()">Grant Capture</button>'
+          : '<button class="btn" type="button" onclick="App.loadHomeData().then(App.renderMain)">Refresh State</button>') +
+      '</div>' +
+    '</div>';
+
+    // Device States
+    html += '<div class="card">' +
+      '<div class="section-head"><span class="section-title">Device States</span><button class="btn btn-sm" type="button" onclick="Nav.push({tab:\'home\',sub:\'scheduler\'})">Scheduler</button></div>' +
+      '<div class="grid-3">' +
+        '<button class="tile-btn' + (st.wifi ? ' active' : '') + '" type="button" onclick="Actions.toggleState(\'wifi\')">' +
+          '<div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>' +
+          '<div><div class="tile-title">Wi-Fi</div><div class="tile-meta">' + (st.wifi ? 'On' : 'Off') + '</div></div>' +
+        '</button>' +
+        '<button class="tile-btn' + (st.bluetooth ? ' active-blue' : '') + '" type="button" onclick="Actions.toggleState(\'bluetooth\')">' +
+          '<div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg></div>' +
+          '<div><div class="tile-title">Bluetooth</div><div class="tile-meta">' + (st.bluetooth ? 'On' : 'Off') + '</div></div>' +
+        '</button>' +
+        '<button class="tile-btn' + (st.dnd ? ' active-danger' : '') + '" type="button" onclick="Actions.toggleState(\'dnd\')">' +
+          '<div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>' +
+          '<div><div class="tile-title">DND</div><div class="tile-meta">' + (st.dnd ? 'Silent' : 'Normal') + '</div></div>' +
+        '</button>' +
+      '</div>' +
+      '<div style="margin-top:12px;">' +
+        '<div class="row-between" style="margin-bottom:4px;"><span class="label" style="margin:0;">Media Volume</span><span class="section-sub" id="volReadout">' + vol + '%</span></div>' +
+        '<input class="range-input" type="range" min="0" max="100" value="' + vol + '" oninput="document.getElementById(\'volReadout\').textContent=this.value+\'%\'" onchange="Actions.setVolume(this.value)" />' +
+      '</div>' +
+    '</div>';
+
+    // Security, Stealth Shutter, Find Device & Shade
+    html += '<div class="card">' +
+      '<div class="section-head"><span class="section-title">Remote Security & Tools</span></div>' +
+      '<div class="grid-2">' +
+        '<button class="tile-btn" type="button" onclick="Actions.ringFindMyDevice(\'ring\')">' +
+          '<div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>' +
+          '<div><div class="tile-title">Find My Device</div><div class="tile-meta">Ring loud / Tap to stop</div></div>' +
+        '</button>' +
+        '<button class="tile-btn' + (st.shutter ? ' active-danger' : '') + '" type="button" onclick="Actions.setShutter(' + (!st.shutter) + ')">' +
+          '<div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg></div>' +
+          '<div><div class="tile-title">Screen Shutter</div><div class="tile-meta">' + (st.shutter ? 'Blackout Active' : 'Stealth Screen') + '</div></div>' +
+        '</button>' +
+        '<button class="tile-btn" type="button" onclick="Nav.push({tab:\'home\',sub:\'notifications\'})">' +
+          '<div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg></div>' +
+          '<div><div class="tile-title">Notification Shade</div><div class="tile-meta">Read & clear alerts</div></div>' +
+        '</button>' +
+        '<button class="tile-btn" type="button" onclick="Actions.lockTarget()">' +
+          '<div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>' +
+          '<div><div class="tile-title">Lock Screen</div><div class="tile-meta">Instant device lock</div></div>' +
+        '</button>' +
+      '</div>' +
+      '<div class="grid-3" style="margin-top:10px;">' +
+        '<button class="btn btn-sm" type="button" onclick="Actions.ringFindMyDevice(\'stop\')">Stop Ring</button>' +
+        '<button class="btn btn-sm" type="button" onclick="Actions.syncClipboardToRemote()">Clipboard</button>' +
+        '<button class="btn btn-sm btn-danger" type="button" onclick="Actions.shutdownTarget()">Power Menu</button>' +
+      '</div>' +
+    '</div>';
+
+    // Apps Grid Preview
+    html += '<div class="card">' +
+      '<div class="section-head">' +
+        '<span class="section-title">Apps Manager (' + State.apps.length + ')</span>' +
+        '<div class="row">' +
+          '<button class="btn btn-sm" type="button" onclick="Actions.installApkFlow()">Install APK</button>' +
+          '<button class="btn btn-sm btn-primary" type="button" onclick="Nav.push({tab:\'home\',sub:\'apps\'})">All Apps</button>' +
+        '</div>' +
+      '</div>';
+    if (appsPreview.length === 0) {
+      html += '<div class="empty-state">' + (HAS_APK() || isRemote() ? 'Tap Refresh or connect a device to load installed apps.' : 'Install MirrorLink APK to manage Android apps.') + '</div>';
+    } else {
+      html += '<div class="app-grid">' + appsPreview.map(renderAppTile).join('') + '</div>';
+    }
+    html += '</div>';
+
+    return html;
+  }
+
+  function renderAppTile(a) {
+    var icon = a.iconBase64
+      ? '<img class="app-icon-img" src="' + esc(a.iconBase64) + '" alt="" loading="lazy" />'
+      : '<div class="app-icon-fallback">' + esc((a.label || a.packageName || 'A').slice(0, 1).toUpperCase()) + '</div>';
+    var pkgAttr = esc(a.packageName || '');
+    var lblAttr = esc(a.label || a.packageName || '');
+    return '<div class="app-tile" data-pkg="' + pkgAttr + '" data-label="' + lblAttr + '" ' +
+      'onclick="if(!AppLongPress._triggered) Actions.launchApp(this.dataset.pkg)" ' +
+      'onpointerdown="AppLongPress.start(event, this)" ' +
+      'onpointerup="AppLongPress.cancel()" onpointercancel="AppLongPress.cancel()" onpointermove="AppLongPress.cancel()" ' +
+      'oncontextmenu="event.preventDefault(); AppLongPress.open(event.clientX, event.clientY, this.dataset.pkg, this.dataset.label)">' +
+      icon +
+      '<div class="app-name">' + lblAttr + '</div>' +
+    '</div>';
+  }
+
+  window.AppLongPress = {
+    _t: null,
+    _triggered: false,
+    start: function(ev, el) {
+      AppLongPress._triggered = false;
+      clearTimeout(AppLongPress._t);
+      var x = ev.clientX, y = ev.clientY;
+      var pkg = el && el.dataset ? el.dataset.pkg : '';
+      var label = el && el.dataset ? el.dataset.label : '';
+      AppLongPress._t = setTimeout(function(){
+        AppLongPress._triggered = true;
+        AppLongPress.open(x, y, pkg, label);
+      }, 420);
+    },
+    cancel: function() { clearTimeout(AppLongPress._t); },
+    open: function(x, y, pkg, label) {
+      UI.openContextMenu(x, y, label || pkg, [
+        { label: 'Launch App', onClick: function(){ Actions.launchApp(pkg); } },
+        { label: 'App Info & Permissions', onClick: function(){ Actions.appInfo(pkg); } },
+        { label: 'Uninstall App', danger: true, onClick: function(){ Actions.uninstallApp(pkg, label); } }
+      ]);
+    }
+  };
+
+  function renderAppsSub() {
+    var q = (State.appsQuery || '').toLowerCase();
+    var list = (State.apps || []).filter(function(a){
+      return !q || (a.label || '').toLowerCase().indexOf(q) >= 0 || (a.packageName || '').toLowerCase().indexOf(q) >= 0;
+    });
+    return '<div class="row-between">' +
+      '<button class="btn btn-sm" type="button" onclick="Nav.back()">&larr; Home</button>' +
+      '<button class="btn btn-sm btn-primary" type="button" onclick="Actions.installApkFlow()">+ Install APK</button>' +
+    '</div>' +
+    '<input class="input" type="search" placeholder="Search ' + State.apps.length + ' installed apps..." value="' + esc(State.appsQuery) + '" oninput="State.appsQuery=this.value; App.renderMain();" />' +
+    '<div class="app-grid">' + list.map(renderAppTile).join('') + '</div>' +
+    '<div class="section-sub" style="text-align:center;">Tap to launch • Long-press for App Info & Uninstall</div>';
+  }
+
+  function renderNotificationsSub() {
+    var list = State.notifs || [];
+    var html = '<div class="row-between">' +
+      '<button class="btn btn-sm" type="button" onclick="Nav.back()">&larr; Home</button>' +
+      '<div class="row">' +
+        '<button class="btn btn-sm" type="button" onclick="App.loadNotifications().then(App.renderMain)">Refresh</button>' +
+        '<button class="btn btn-sm btn-danger" type="button" onclick="Actions.clearAllNotifs()">Clear Shade</button>' +
+      '</div>' +
+    '</div>';
+    if (!list.length) {
+      html += '<div class="empty-state">Notification shade is clear (or grant Notification Access on the host phone).</div>';
+    } else {
+      html += '<div class="stack">' + list.map(function(n){
+        return '<div class="list-item">' +
+          '<div style="min-width:0; flex:1;">' +
+            '<div class="section-title">' + esc(n.title || n.appName || n.packageName || 'Notification') + '</div>' +
+            '<div class="section-sub">' + esc(n.text || '') + '</div>' +
+            '<div class="section-sub" style="font-size:11px; color:var(--ink-3);">' + esc(n.packageName || '') + '</div>' +
+          '</div>' +
+          '<button class="btn btn-sm" type="button" data-key="' + esc(n.key || '') + '" onclick="Actions.dismissNotif(this.dataset.key)">Dismiss</button>' +
+        '</div>';
+      }).join('') + '</div>';
+    }
+    return html;
+  }
+
+  function renderSchedulerSub() {
+    var findRule = function(kind){
+      return (State.schedules || []).find(function(s){ return s.kind === kind; }) || { kind: kind, enabled: false, time: kind.indexOf('on') >= 0 ? '08:00' : '23:00' };
+    };
+    var rules = [
+      { kind: 'wifi_on', label: 'Turn Wi-Fi ON' },
+      { kind: 'wifi_off', label: 'Turn Wi-Fi OFF' },
+      { kind: 'dnd_on', label: 'Turn DND ON' },
+      { kind: 'dnd_off', label: 'Turn DND OFF' }
+    ];
+    return '<div class="row-between">' +
+      '<button class="btn btn-sm" type="button" onclick="Nav.back()">&larr; Home</button>' +
+      '<span class="section-title">Device State Scheduler</span>' +
+    '</div>' +
+    '<div class="stack">' + rules.map(function(def){
+      var cur = findRule(def.kind);
+      return '<div class="card-white">' +
+        '<div class="row-between" style="margin-bottom:10px;">' +
+          '<div><div class="section-title">' + esc(def.label) + '</div><div class="section-sub">' + (cur.enabled ? ('Active daily at ' + cur.time) : 'Disabled') + '</div></div>' +
+          '<button class="btn btn-sm ' + (cur.enabled ? 'btn-accent' : '') + '" type="button" onclick="Actions.saveSchedule(\'' + def.kind + '\',' + (!cur.enabled) + ', document.getElementById(\'sched_' + def.kind + '\').value)">' + (cur.enabled ? 'Enabled' : 'Enable') + '</button>' +
+        '</div>' +
+        '<div class="row">' +
+          '<input class="input" type="time" id="sched_' + def.kind + '" value="' + esc(cur.time || '08:00') + '" style="flex:1;" />' +
+          '<button class="btn btn-sm btn-primary" type="button" onclick="Actions.saveSchedule(\'' + def.kind + '\', true, document.getElementById(\'sched_' + def.kind + '\').value)">Save Time</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  function renderSmsList() {
+    var html = '<div class="row">' +
+      '<input class="input" type="search" placeholder="Search SMS messages..." value="' + esc(State.smsSearch) + '" oninput="State.smsSearch=this.value" onkeydown="if(event.key===\'Enter\')App.loadSmsThreads().then(App.renderMain)" style="flex:1;" />' +
+      '<button class="btn btn-sm" type="button" onclick="App.loadSmsThreads().then(App.renderMain)">Search</button>' +
+      '<button class="btn btn-sm btn-primary" type="button" onclick="Nav.push({tab:\'sms\',sub:\'compose\'})">+ New</button>' +
+    '</div>';
+
+    if (!State.smsThreads.length) {
+      html += '<div class="empty-state">No SMS messages loaded. Ensure SMS permission is granted.</div>';
+      return html;
+    }
+
+    html += '<div class="stack">' + State.smsThreads.map(function(th){
+      var key = th.threadId || th.address || th.id || '';
+      var title = th.contactName || th.address || ('Thread #' + key);
+      return '<div class="list-item list-item-clickable" data-key="' + esc(key) + '" onclick="Nav.push({tab:\'sms\',thread:this.dataset.key})">' +
+        '<div class="avatar">' + esc(title.slice(0, 1).toUpperCase()) + '</div>' +
+        '<div style="min-width:0; flex:1;">' +
+          '<div class="section-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(title) + '</div>' +
+          '<div class="section-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(th.snippet || th.body || '') + '</div>' +
+        '</div>' +
+        '<button class="btn btn-sm btn-danger" type="button" data-tid="' + esc(th.threadId || '') + '" data-id="' + esc(th.id || '') + '" onclick="event.stopPropagation(); Actions.deleteSms({threadId:this.dataset.tid, ids:this.dataset.id?[this.dataset.id]:[]}).then(function(ok){ if(ok) App.loadSmsThreads().then(App.renderMain); })">Delete</button>' +
+      '</div>';
+    }).join('') + '</div>';
+    return html;
+  }
+
+  function renderSmsThread(threadKey) {
+    var msgs = State.smsMessages || [];
+    var firstAddr = (msgs[0] && msgs[0].address) || threadKey;
+    var simsHtml = State.smsSims.length
+      ? '<select class="select" id="replySim" style="width:auto; padding:6px 8px; font-size:12px;">' +
+          State.smsSims.map(function(s){ return '<option value="' + esc(s.simSlotIndex) + '">SIM ' + (Number(s.simSlotIndex) + 1) + ' (' + esc(s.carrierName || 'Carrier') + ')</option>'; }).join('') +
+        '</select>'
+      : '';
+
+    var html = '<div class="row-between">' +
+      '<button class="btn btn-sm" type="button" onclick="Nav.back()">&larr; Threads</button>' +
+      '<div class="section-title">' + esc(firstAddr) + '</div>' +
+      simsHtml +
+    '</div>';
+
+    html += '<div class="card-white stack" style="min-height:280px; max-height:56vh; overflow-y:auto;">';
+    if (!msgs.length) {
+      html += '<div class="empty-state">No messages in thread.</div>';
+    } else {
+      html += msgs.map(function(m){
+        var isOut = Number(m.type) === 2 || m.box === 'sent';
+        return '<div class="msg-bubble ' + (isOut ? 'msg-out' : 'msg-in') + '">' +
+          '<div>' + esc(m.body || '') + '</div>' +
+          '<div class="msg-meta">' +
+            '<span>' + (m.date ? new Date(Number(m.date)).toLocaleString() : '') + '</span>' +
+            '<button type="button" style="color:inherit; text-decoration:underline; font-size:10px;" data-id="' + esc(m.id) + '" data-tk="' + esc(threadKey) + '" onclick="var tk=this.dataset.tk; Actions.deleteSms({ids:[this.dataset.id]}).then(function(ok){ if(ok) App.loadSmsMessages(tk).then(App.renderMain); })">Delete</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+    html += '</div>';
+
+    html += '<div class="row">' +
+      '<input class="input" id="smsReplyInput" placeholder="Write SMS reply..." style="flex:1;" />' +
+      '<button class="btn btn-primary" type="button" data-addr="' + esc(firstAddr) + '" data-tk="' + esc(threadKey) + '" onclick="var b=document.getElementById(\'smsReplyInput\').value; var simEl=document.getElementById(\'replySim\'); var tk=this.dataset.tk; Actions.sendSmsReply(this.dataset.addr, b, simEl?simEl.value:\'\').then(function(ok){ if(ok){ document.getElementById(\'smsReplyInput\').value=\'\'; App.loadSmsMessages(tk).then(App.renderMain); } })">Send</button>' +
+    '</div>';
+    return html;
+  }
+
+  function renderSmsCompose() {
+    var simsHtml = State.smsSims.length
+      ? '<div><label class="label">SIM Line</label><select class="select" id="composeSim">' +
+          State.smsSims.map(function(s){ return '<option value="' + esc(s.simSlotIndex) + '">SIM ' + (Number(s.simSlotIndex) + 1) + ' — ' + esc(s.carrierName || s.displayName || 'Line') + '</option>'; }).join('') +
+        '</select></div>'
+      : '';
+    return '<div class="row-between"><button class="btn btn-sm" type="button" onclick="Nav.back()">&larr; SMS</button><span class="section-title">Compose SMS</span></div>' +
+      '<div class="card-white stack">' +
+        '<div><label class="label">Recipient Phone</label><input class="input" id="composeTo" type="tel" placeholder="+15550109988" /></div>' +
+        simsHtml +
+        '<div><label class="label">Message</label><textarea class="textarea" id="composeBody" placeholder="Type message..."></textarea></div>' +
+        '<button class="btn btn-primary btn-full" type="button" onclick="var sim=document.getElementById(\'composeSim\'); Actions.sendSmsReply(document.getElementById(\'composeTo\').value, document.getElementById(\'composeBody\').value, sim?sim.value:\'\').then(function(ok){ if(ok) Nav.back(); })">Send SMS</button>' +
+      '</div>';
+  }
+
+  function renderContactsTab(isCalls) {
+    var t = getActiveTarget();
+    var html = '<div class="segmented">' +
+      '<button class="seg-btn' + (!isCalls ? ' active' : '') + '" type="button" onclick="Nav.replace({tab:\'contacts\',sub:\'\'})">Contacts</button>' +
+      '<button class="seg-btn' + (isCalls ? ' active' : '') + '" type="button" onclick="Nav.replace({tab:\'contacts\',sub:\'calls\'})">Call Logs</button>' +
+    '</div>';
+
+    html += '<div class="row">' +
+      '<input class="input" type="search" placeholder="' + (isCalls ? 'Filter call logs...' : 'Search contacts...') + '" value="' + esc(State.contactsSearch) + '" oninput="State.contactsSearch=this.value" onkeydown="if(event.key===\'Enter\')' + (isCalls ? 'App.loadCallLogs()' : 'App.loadContacts()') + '.then(App.renderMain)" style="flex:1;" />' +
+      '<button class="btn btn-sm" type="button" onclick="' + (isCalls ? 'App.loadCallLogs()' : 'App.loadContacts()') + '.then(App.renderMain)">Search</button>' +
+      (!isCalls ? '<button class="btn btn-sm btn-primary" type="button" onclick="UI.openSheet(\'contactNew\')">+ Add</button>' : '') +
+    '</div>';
+
+    if (isCalls) {
+      if (!State.callLogs.length) return html + '<div class="empty-state">No call logs found (grant Call Log permission on host phone).</div>';
+      html += '<div class="stack">' + State.callLogs.map(function(c){
+        var name = c.name || c.number || 'Unknown';
+        var dir = c.typeLabel || (c.type === 2 ? 'Outgoing' : (c.type === 3 ? 'Missed' : 'Incoming'));
+        return '<div class="list-item">' +
+          '<div style="min-width:0; flex:1;">' +
+            '<div class="section-title">' + esc(name) + '</div>' +
+            '<div class="section-sub">' + esc(dir) + ' • ' + (c.duration || 0) + 's • ' + (c.date ? new Date(Number(c.date)).toLocaleString() : '') + '</div>' +
+          '</div>' +
+          '<button class="btn btn-sm btn-danger" type="button" onclick="Actions.deleteCallLog(\'' + esc(c.id || '') + '\')">Delete</button>' +
+        '</div>';
+      }).join('') + '</div>';
+      return html;
+    }
+
+    if (!State.contacts.length) return html + '<div class="empty-state">No contacts found (grant Contacts permission on host phone).</div>';
+    html += '<div class="stack">' + State.contacts.map(function(c){
+      var name = c.name || c.displayName || 'Unnamed';
+      var phone = c.phone || (Array.isArray(c.phones) && c.phones[0]) || '';
+      var av = (t.mode !== 'local' && c.id && M().contactsStream && M().contactsStream.getPhotoUrl)
+        ? '<img src="' + esc(M().contactsStream.getPhotoUrl(t.hostIp, c.id, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token)) + '" loading="lazy" onerror="this.style.display=\'none\'" alt="" />'
+        : '';
+      return '<div class="list-item">' +
+        '<div class="avatar">' + (av || esc(name.slice(0, 1).toUpperCase())) + '</div>' +
+        '<div style="min-width:0; flex:1;">' +
+          '<div class="section-title">' + esc(name) + '</div>' +
+          '<div class="section-sub">' + esc(phone) + '</div>' +
+        '</div>' +
+        '<button class="btn btn-sm btn-danger" type="button" data-id="' + esc(c.id || '') + '" data-name="' + esc(name) + '" onclick="Actions.deleteContact(this.dataset.id, this.dataset.name)">Delete</button>' +
+      '</div>';
+    }).join('') + '</div>';
+    return html;
+  }
+
+  function renderFilesTab(dir) {
+    var mode = (dir ? 'files' : State.filesSubMode);
+    var t = getActiveTarget();
+    var html = '<div class="segmented">' +
+      '<button class="seg-btn' + (mode === 'gallery' ? ' active' : '') + '" type="button" onclick="State.filesSubMode=\'gallery\'; Nav.replace({tab:\'files\',dir:\'\'});">Gallery</button>' +
+      '<button class="seg-btn' + (mode === 'files' ? ' active' : '') + '" type="button" onclick="State.filesSubMode=\'files\'; App.loadFiles(\'\').then(App.renderMain);">Storage Files</button>' +
+    '</div>';
+
+    if (mode === 'gallery') {
+      if (!State.gallery.length) return html + '<div class="empty-state">No photos or videos loaded yet. Grant Media permission on host device.</div>';
+      html += '<div class="gallery-grid">' + State.gallery.map(function(it, idx){
+        var thumb = (t.mode === 'local')
+          ? (it.thumbnailDataUrl || '')
+          : (M().filesStream && M().filesStream.getThumbUrl ? M().filesStream.getThumbUrl(t.hostIp, it, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token) : '');
+        return '<div class="gallery-cell" onclick="State.previewItem=State.gallery[' + idx + ']; UI.openSheet(\'filePreview\')">' +
+          (thumb ? '<img src="' + esc(thumb) + '" loading="lazy" alt="" />' : '') +
+          (it.type === 'video' ? '<span class="gallery-badge">VIDEO</span>' : '') +
+        '</div>';
+      }).join('') + '</div>';
+      return html;
+    }
+
+    var activeDir = dir || (State.fileRoots[0] && State.fileRoots[0].path) || '/sdcard';
+    html += '<div class="row-between" style="flex-wrap:wrap; gap:8px;">' +
+      '<div class="row" style="flex-wrap:wrap;">' +
+        (State.fileRoots || []).map(function(rt){
+          return '<button class="btn btn-sm" type="button" data-path="' + esc(rt.path) + '" onclick="Nav.push({tab:\'files\',dir:this.dataset.path})">' + esc(rt.name || rt.path) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<label class="btn btn-sm btn-primary" style="cursor:pointer;">Upload<input type="file" style="display:none" data-dir="' + esc(activeDir) + '" onchange="Actions.uploadPickedFile(this.files[0], this.dataset.dir)" /></label>' +
+    '</div>' +
+    '<div class="card" style="padding:10px 12px;"><span class="mono">' + esc(activeDir) + '</span></div>';
+
+    if (!State.filesList.length) return html + '<div class="empty-state">Folder is empty (or grant All Files Access on host).</div>';
+
+    html += '<div class="stack">' + State.filesList.map(function(f, idx){
+      if (f.isDir) {
+        return '<div class="list-item list-item-clickable" data-path="' + esc(f.path) + '" onclick="Nav.push({tab:\'files\',dir:this.dataset.path})">' +
+          '<div style="min-width:0; flex:1;"><div class="section-title">📁 ' + esc(f.name) + '</div><div class="section-sub">Folder</div></div>' +
+          '<span class="section-sub">&rsaquo;</span>' +
+        '</div>';
+      }
+      var sizeKb = f.size ? (f.size > 1048576 ? ((f.size / 1048576).toFixed(1) + ' MB') : (Math.ceil(f.size / 1024) + ' KB')) : '';
+      return '<div class="list-item">' +
+        '<div style="min-width:0; flex:1; cursor:pointer;" onclick="State.previewItem=State.filesList[' + idx + ']; UI.openSheet(\'filePreview\')">' +
+          '<div class="section-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(f.name) + '</div>' +
+          '<div class="section-sub">' + esc(sizeKb) + '</div>' +
+        '</div>' +
+        '<div class="row">' +
+          '<button class="btn btn-sm" type="button" data-path="' + esc(f.path) + '" data-name="' + esc(f.name) + '" onclick="Actions.renameFile(this.dataset.path, this.dataset.name)">Rename</button>' +
+          '<button class="btn btn-sm btn-danger" type="button" data-path="' + esc(f.path) + '" data-name="' + esc(f.name) + '" onclick="Actions.deleteFile(this.dataset.path, this.dataset.name)">Del</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+    return html;
+  }
+
+  /* -------------------- Settings Sheet (Cloudflare One-Time Deploy + Connect + LAN) -------------------- */
+
+  function renderSettingsSheet() {
+    var t = getActiveTarget();
+    var cfg = State.cloudConfig || {};
+    var cstat = State.cloudStatus || {};
+    var hinfo = State.hostInfo || {};
+
+    var html = '';
+
+    // 1. Saved Hosts & Target Switcher
+    html += '<div class="card">' +
+      '<div class="section-head"><span class="section-title">Active Target Device</span><span class="badge-status ' + (t.mode === 'cloud' ? 'badge-blue' : 'badge-ok') + '">' + esc(t.mode.toUpperCase()) + '</span></div>' +
+      '<div class="stack">' +
+        '<div class="list-item list-item-clickable" onclick="SettingsAct.selectTarget(\'local\')">' +
+          '<div><div class="section-title">This Phone (Local)</div><div class="section-sub">Local Android device controls</div></div>' +
+          (t.id === 'local' ? '<span class="badge-status badge-ok">Active</span>' : '') +
+        '</div>' +
+        State.hosts.map(function(h){
+          var active = t.id === h.id;
+          return '<div class="list-item">' +
+            '<div style="min-width:0; flex:1; cursor:pointer;" onclick="SettingsAct.selectTarget(\'' + esc(h.id) + '\')">' +
+              '<div class="section-title">' + esc(h.label || h.hostIp) + ' <span class="badge-status ' + (h.mode === 'cloud' ? 'badge-blue' : 'badge-muted') + '">' + esc(h.mode.toUpperCase()) + '</span></div>' +
+              '<div class="mono" style="color:var(--ink-2);">' + esc(h.hostIp) + '</div>' +
+            '</div>' +
+            '<div class="row">' +
+              (active ? '<span class="badge-status badge-ok">Active</span>' : '<button class="btn btn-sm btn-primary" type="button" onclick="SettingsAct.selectTarget(\'' + esc(h.id) + '\')">Use</button>') +
+              '<button class="btn btn-sm btn-danger" type="button" onclick="SettingsAct.removeHost(\'' + esc(h.id) + '\')">Del</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>' +
+    '</div>';
+
+    // 2. Host This Phone via Cloudflare Worker (One-Time Setup)
+    html += '<div class="card-white">' +
+      '<div class="section-head">' +
+        '<span class="section-title">Host Over Internet (Cloudflare Worker)</span>' +
+        '<span class="badge-status ' + (cfg.enabled ? 'badge-blue' : 'badge-muted') + '">' + (cfg.enabled ? 'Relay ON' : 'Relay OFF') + '</span>' +
+      '</div>' +
+      '<div class="section-sub" style="margin-bottom:10px;">One-time setup: enter your Cloudflare Account ID &amp; API Token to deploy <span class="mono">mach-mirrorlink-relay</span> to your account. Both fields are wiped from the form and memory the moment deploy finishes and are never saved to disk.</div>';
+
+    if (cfg.workerUrl) {
+      html += '<div class="card" style="margin-bottom:10px;">' +
+        '<div class="label">Your Worker URL (Paste on Second Device)</div>' +
+        '<div class="row" style="margin-bottom:8px;">' +
+          '<input class="input mono" readonly value="' + esc(cfg.workerUrl) + '" style="flex:1;" />' +
+          '<button class="btn btn-sm" type="button" onclick="SettingsAct.copy(\'' + esc(cfg.workerUrl) + '\')">Copy</button>' +
+        '</div>' +
+        '<div class="label">Cloud Pairing Key</div>' +
+        '<div class="row" style="margin-bottom:10px;">' +
+          '<input class="input mono" readonly value="' + esc(cfg.pairingToken || '') + '" style="flex:1;" />' +
+          '<button class="btn btn-sm" type="button" onclick="SettingsAct.copy(\'' + esc(cfg.pairingToken || '') + '\')">Copy</button>' +
+        '</div>' +
+        '<div class="row">' +
+          '<button class="btn btn-sm ' + (cfg.enabled ? 'btn-danger' : 'btn-accent') + '" type="button" onclick="SettingsAct.toggleHostRelay(' + (!cfg.enabled) + ')">' + (cfg.enabled ? 'Stop Host Relay' : 'Start Host Relay') + '</button>' +
+          '<span class="section-sub">' + (cstat.relayActive ? 'Loop running in :mach_bg' : (cstat.lastError || 'Idle')) + '</span>' +
+        '</div>' +
+      '</div>';
+    }
+
+    html += '<div class="stack">' +
+      '<div><label class="label">Cloudflare Account ID (Cleared After Deploy)</label><input class="input mono" id="cfAccId" autocomplete="off" placeholder="32-char Cloudflare Account ID" /></div>' +
+      '<div><label class="label">Cloudflare API Token (Workers Edit — Cleared After Deploy)</label><input class="input mono" id="cfApiTok" type="password" autocomplete="off" placeholder="Cloudflare API Token" /></div>' +
+      '<div><label class="label">Worker Name</label><input class="input mono" id="cfWorkerName" value="' + esc(cfg.workerName || 'mach-mirrorlink-relay') + '" /></div>' +
+      '<div class="grid-2">' +
+        '<button class="btn btn-primary" type="button" onclick="SettingsAct.deployCloudflare()">Deploy Cloudflare Worker</button>' +
+        '<button class="btn" type="button" onclick="SettingsAct.copyWorkerCode()">Copy Worker Code</button>' +
+      '</div>' +
+    '</div></div>';
+
+    // 3. Connect to Another Phone via Cloudflare
+    html += '<div class="card">' +
+      '<div class="section-head"><span class="section-title">Connect to Another Phone via Cloudflare</span></div>' +
+      '<div class="stack">' +
+        '<div><label class="label">Remote Worker URL</label><input class="input mono" id="connCloudUrl" placeholder="https://mach-mirrorlink-relay.subdomain.workers.dev" /></div>' +
+        '<div><label class="label">Cloud Pairing Key</label><input class="input mono" id="connCloudTok" placeholder="mcl_..." /></div>' +
+        '<div><label class="label">Device Label</label><input class="input" id="connCloudLbl" placeholder="My Home Phone" /></div>' +
+        '<div class="grid-2">' +
+          '<button class="btn" type="button" onclick="SettingsAct.pingCloud()">Test Ping</button>' +
+          '<button class="btn btn-accent" type="button" onclick="SettingsAct.addCloudHost()">Connect via Cloudflare</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    // 4. Wi-Fi LAN & Local Host Trust Info
+    html += '<div class="card-white">' +
+      '<div class="section-head"><span class="section-title">Wi-Fi LAN Connection</span><button class="btn btn-sm" type="button" onclick="Actions.refreshHostServices()">Start LAN Host</button></div>' +
+      (hinfo.ip || hinfo.pairingToken
+        ? '<div class="card" style="margin-bottom:10px;"><div class="section-sub">Local Host IP: <strong>' + esc(hinfo.ip || 'Wi-Fi IP') + '</strong></div><div class="section-sub">LAN Pairing Key: <span class="mono">' + esc(hinfo.pairingToken || '') + '</span></div></div>'
+        : '') +
+      '<div class="stack">' +
+        (State.lanPeers.length
+          ? State.lanPeers.map(function(p){
+              return '<div class="list-item"><div><div class="section-title">' + esc(p.name || p.ip) + '</div><div class="mono">' + esc(p.ip) + '</div></div><button class="btn btn-sm btn-primary" type="button" onclick="document.getElementById(\'lanIp\').value=\'' + esc(p.ip) + '\'">Use IP</button></div>';
+            }).join('')
+          : '') +
+        '<div><label class="label">LAN IP Address</label><input class="input mono" id="lanIp" placeholder="192.168.1.50" /></div>' +
+        '<div><label class="label">LAN Pairing Token</label><input class="input mono" id="lanTok" placeholder="Host pairing token" /></div>' +
+        '<div><label class="label">Device Label</label><input class="input" id="lanLbl" placeholder="Work Phone (LAN)" /></div>' +
+        '<button class="btn btn-primary btn-full" type="button" onclick="SettingsAct.addLanHost()">Connect via Wi-Fi LAN</button>' +
+      '</div>' +
+    '</div>';
+
+    return html;
+  }
+
+  window.SettingsAct = {
+    copy: function(text) {
+      if (!text) return;
+      try { navigator.clipboard.writeText(text); toast('Copied'); } catch(e) { toast('Copy failed'); }
+    },
+    selectTarget: function(id) {
+      State.activeId = id;
+      saveHosts();
+      updateTargetBadge();
+      UI.closeSheet();
+      App.renderFromRoute();
+      toast('Switched to ' + getActiveTarget().label);
+    },
+    removeHost: function(id) {
+      State.hosts = State.hosts.filter(function(h){ return h.id !== id; });
+      if (State.activeId === id) State.activeId = 'local';
+      saveHosts();
+      updateTargetBadge();
+      App.renderSheet();
+    },
+    deployCloudflare: async function() {
+      var accEl = document.getElementById('cfAccId');
+      var tokEl = document.getElementById('cfApiTok');
+      var nameEl = document.getElementById('cfWorkerName');
+      var acc = (accEl && accEl.value || '').trim();
+      var tok = (tokEl && tokEl.value || '').trim();
+      var workerName = (nameEl && nameEl.value || 'mach-mirrorlink-relay').trim();
+      if (!acc || !tok) { toast('Enter Cloudflare Account ID and API Token'); return; }
+      toast('Deploying Cloudflare Worker...');
+      var res = await M().cloud.deployWorker({ accountId: acc, apiToken: tok, workerName: workerName });
+      // Immediately clear credentials from inputs and memory
+      acc = ''; tok = '';
+      if (accEl) accEl.value = '';
+      if (tokEl) tokEl.value = '';
+      if (res && res.ok) {
+        State.cloudConfig = await M().cloud.getConfig();
+        State.cloudStatus = await M().cloud.getStatus();
+        toast('Worker deployed & credentials wiped');
+        App.renderSheet();
+      } else {
+        Dialog.open({ title: 'Cloudflare Deploy Error', message: (res && res.error) || 'Failed to deploy worker', alertOnly: true });
+      }
+    },
+    toggleHostRelay: async function(enabled) {
+      if (enabled) {
+        await M().cloud.setConfig(Object.assign({}, State.cloudConfig, { enabled: true }));
+      } else {
+        await M().cloud.stop();
+      }
+      State.cloudConfig = await M().cloud.getConfig();
+      State.cloudStatus = await M().cloud.getStatus();
+      App.renderSheet();
+      toast(enabled ? 'Cloud Host Relay active' : 'Cloud Host Relay stopped');
+    },
+    copyWorkerCode: function() {
+      var code = M().cloud && M().cloud.getWorkerTemplate ? M().cloud.getWorkerTemplate() : '';
+      if (!code) { toast('Worker template requires MirrorLink APK'); return; }
+      try {
+        navigator.clipboard.writeText(code);
+        toast('Cloudflare Worker code copied to clipboard');
+      } catch(e) {
+        Dialog.open({ title: 'Cloudflare Worker Code', message: code.slice(0, 1400) + '...', alertOnly: true });
+      }
+    },
+    pingCloud: async function() {
+      var url = (document.getElementById('connCloudUrl').value || '').trim();
+      var tok = (document.getElementById('connCloudTok').value || '').trim();
+      if (!url) { toast('Enter Worker URL'); return; }
+      var res = await M().cloud.pingWorker(url, tok);
+      if (res && res.ok) {
+        toast(res.hostOnline ? 'Host phone is online via Cloudflare' : 'Worker reachable (waiting for host phone)');
+      } else {
+        toast((res && res.error) || 'Ping failed');
+      }
+    },
+    addCloudHost: function() {
+      var url = (document.getElementById('connCloudUrl').value || '').trim().replace(/\/+$/, '');
+      var tok = (document.getElementById('connCloudTok').value || '').trim();
+      var lbl = (document.getElementById('connCloudLbl').value || 'Cloud Phone').trim();
+      if (!url || !/^https?:\/\//i.test(url)) { toast('Enter valid https://...workers.dev URL'); return; }
+      var id = 'cloud_' + Date.now();
+      State.hosts.push({ id: id, mode: 'cloud', label: lbl, hostIp: url, token: tok, port: 443 });
+      State.activeId = id;
+      saveHosts();
+      UI.closeSheet();
+      App.renderFromRoute();
+      toast('Connected via Cloudflare');
+    },
+    addLanHost: function() {
+      var ip = (document.getElementById('lanIp').value || '').trim();
+      var tok = (document.getElementById('lanTok').value || '').trim();
+      var lbl = (document.getElementById('lanLbl').value || ('LAN ' + ip)).trim();
+      if (!ip) { toast('Enter LAN IP address'); return; }
+      var id = 'lan_' + Date.now();
+      State.hosts.push({ id: id, mode: 'lan', label: lbl, hostIp: ip, token: tok, port: 0 });
+      State.activeId = id;
+      saveHosts();
+      UI.closeSheet();
+      App.renderFromRoute();
+      toast('Switched to LAN host ' + ip);
+    }
+  };
+
+  function renderPermissionsSheet() {
+    if (!HAS_APK()) return '<div class="empty-state">Install MirrorLink APK to inspect and grant Android permissions.</div>';
+    var list = State.permissions || [];
+    var html = '<button class="btn btn-primary btn-full" type="button" onclick="M().permissions.requestAllMissing().then(function(){ return App.loadPermissions(); }).then(App.renderSheet)">Request All Missing Runtime Permissions</button>';
+    html += '<div class="stack">' + list.map(function(p){
+      return '<div class="list-item">' +
+        '<div style="min-width:0; flex:1;">' +
+          '<div class="section-title">' + esc(p.label || p.id) + '</div>' +
+          '<div class="section-sub">' + esc(p.description || '') + '</div>' +
+        '</div>' +
+        (p.granted
+          ? '<span class="badge-status badge-ok">Granted</span>'
+          : '<button class="btn btn-sm btn-primary" type="button" onclick="M().permissions.request(\'' + esc(p.id) + '\').then(function(){ return App.loadPermissions(); }).then(App.renderSheet)">Grant</button>') +
+      '</div>';
+    }).join('') + '</div>';
+    return html;
+  }
+
+  function renderNewContactSheet() {
+    return '<div class="stack">' +
+      '<div><label class="label">Full Name</label><input class="input" id="newConName" placeholder="Jane Doe" /></div>' +
+      '<div><label class="label">Phone Number</label><input class="input" id="newConPhone" type="tel" placeholder="+15550192834" /></div>' +
+      '<div><label class="label">Email (Optional)</label><input class="input" id="newConEmail" type="email" placeholder="jane@example.com" /></div>' +
+      '<button class="btn btn-primary btn-full" type="button" onclick="Actions.createContact(document.getElementById(\'newConName\').value, document.getElementById(\'newConPhone\').value, document.getElementById(\'newConEmail\').value)">Save Contact</button>' +
+    '</div>';
+  }
+
+  function renderFilePreviewSheet() {
+    var it = State.previewItem;
+    if (!it) return '<div class="empty-state">No file selected.</div>';
+    var t = getActiveTarget();
+    var rawUrl = (t.mode !== 'local' && M().filesStream && M().filesStream.getRawUrl)
+      ? M().filesStream.getRawUrl(t.hostIp, it, t.port || (t.mode === 'cloud' ? 443 : 47896), t.token)
+      : (it.streamUrl || it.thumbnailDataUrl || '');
+    var isVideo = (it.type === 'video') || /\.(mp4|webm|mkv|mov)$/i.test(it.name || '');
+    var mediaEl = rawUrl
+      ? (isVideo
+          ? '<video controls style="width:100%; max-height:52vh; border-radius:12px; background:#000;" src="' + esc(rawUrl) + '"></video>'
+          : '<img style="width:100%; max-height:56vh; object-fit:contain; border-radius:12px; background:var(--surface);" src="' + esc(rawUrl) + '" alt="" />')
+      : '<div class="empty-state">Preview available on Android device stream</div>';
+    return '<div class="stack">' +
+      mediaEl +
+      '<div class="mono" style="color:var(--ink-2);">' + esc(it.path || it.name || '') + '</div>' +
+      '<div class="grid-2">' +
+        '<button class="btn" type="button" data-path="' + esc(it.path || '') + '" data-name="' + esc(it.name || '') + '" onclick="Actions.renameFile(this.dataset.path, this.dataset.name)">Rename</button>' +
+        '<button class="btn btn-danger" type="button" data-path="' + esc(it.path || '') + '" data-name="' + esc(it.name || '') + '" onclick="Actions.deleteFile(this.dataset.path, this.dataset.name)">Delete</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  window.App = App;
+  window.M = M;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', App.init);
+  } else {
+    App.init();
+  }
+})();
+</script>
+</body>
+</html>
