@@ -1,14 +1,15 @@
 {
   "projectSlug": "mirrorlink",
-  "version": "2.2.0",
-  "versionCode": 14,
-  "releasedAt": "2026-12-25T02:46:30.000Z",
+  "appName": "ToolKit",
+  "version": "3.0.0",
+  "versionCode": 15,
+  "releasedAt": "2026-12-26T17:48:40.968Z",
   "entry": "index.html",
   "keepNativeBridges": true,
   "notes": [
-    "Linked MirrorLink to Mach Mutable Apps under unified account",
-    "Preserved packageName com.mach.mirrorlink and persistent signing certificate (alias=mach_release)",
-    "Enabled auto-watch live delta updates with full window.Mach native bridge access",
-    "Preserved all 28 existing bridges, 6 alternate icons, and 31 Android permissions"
+    "Rebranded to ToolKit with metallic interlocking gears icon",
+    "Unified all MirrorLink tools and views onto the exact frosted-glass liquid-morph UI",
+    "Added 3 connection modes: Wi-Fi LAN, ADB Host (TCP/mDNS/USB OTG, zero target app), and Cloudflare Relay + pushToPeer",
+    "Added all-apps Accessibility keystrokes capture, ephemeral app-open watch shots, notification catcher, debugging mode telemetry, permissions audit drawer, and LIFO Mach.navigation Android Back bridge"
   ]
 }
