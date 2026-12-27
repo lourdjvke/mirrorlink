@@ -58,7 +58,7 @@
 
   #scrim { position: fixed; inset: 0; z-index: 2; visibility: hidden; }
   #scrim.open { visibility: visible; background: rgba(20, 22, 40, .12); }
-  #sheet { position: fixed; z-index: 3; overflow: hidden auto; visibility: hidden; max-height: calc(100vh - 24px); }
+  #sheet { position: fixed; z-index: 3; overflow: hidden auto; visibility: hidden; max-height: 80vh; }
   #body { padding: 22px; transition: opacity .2s ease-out, filter .2s ease-out; }
   #sheet.morphing #body { opacity: 0; filter: blur(4px); }
 
@@ -171,6 +171,38 @@
   .pillbtn.ghost { background: rgba(128,130,145,.22); color: var(--ink); }
   .rowline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
   input[type="range"] { padding: 0; height: 28px; background: transparent; margin: 4px 0; }
+  .home-extras { display: grid; gap: 14px; margin-top: 18px; padding-bottom: 112px; }
+  .loc-card { background: var(--card); border-radius: 22px; padding: 14px; display: grid; gap: 10px; }
+  .loc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .loc-pin { width: 38px; height: 38px; border-radius: 14px; background: rgba(71,143,109,.18); color: var(--green); display: grid; place-items: center; flex: none; }
+  .loc-pin svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .loc-meta { min-width: 0; flex: 1; }
+  .loc-meta b { display: block; font-size: 14px; }
+  .loc-meta small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .loc-map-bar { height: 74px; border-radius: 14px; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(71,143,109,.14), rgba(85,102,168,.16)); display: grid; place-items: center; }
+  .loc-map-bar::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 22px 22px; }
+  .loc-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 6px rgba(71,143,109,.22); position: relative; z-index: 1; }
+  .loc-coord-out { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: var(--muted); background: rgba(128,130,145,.12); padding: 8px 10px; border-radius: 12px; word-break: break-word; }
+  .eph-strip { display: grid; gap: 8px; }
+  .eph-strip-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+  .eph-strip-head small { font-size: 12px; color: var(--muted); }
+  .eph-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; scrollbar-width: none; }
+  .eph-rail::-webkit-scrollbar { display: none; }
+  .eph-card { flex: 0 0 112px; scroll-snap-align: start; background: var(--card); border-radius: 18px; overflow: hidden; text-align: left; }
+  .eph-card .eph-media { width: 112px; height: 112px; background: rgba(128,130,145,.14); position: relative; display: grid; place-items: center; }
+  .eph-card img, .eph-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .eph-card .eph-cap { padding: 7px 9px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eph-badge { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.62); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px; }
+  .gtile video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gtile .vbadge { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.64); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px; }
+  .perm-score { background: var(--card); border-radius: 18px; padding: 12px 14px; margin: 10px 0 12px; }
+  .perm-score-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .perm-score-bar { height: 7px; border-radius: 8px; background: rgba(128,130,145,.22); overflow: hidden; }
+  .perm-score-bar i { display: block; height: 100%; border-radius: 8px; background: var(--green); transition: width .35s var(--liquid); }
+  .perm-banner { background: var(--card); border-radius: 16px; padding: 10px 12px; margin: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .lightbox-stage { width: 100%; border-radius: 20px; overflow: hidden; background: #000; display: grid; place-items: center; max-height: 46vh; margin: 8px 0; }
+  .lightbox-stage img, .lightbox-stage video { width: 100%; max-height: 46vh; object-fit: contain; display: block; }
+  .cl-type { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 8px; background: rgba(128,130,145,.18); margin-right: 6px; }
 
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
@@ -202,10 +234,14 @@
       <div class="tools"></div>
       <div class="tools demo"></div>
     </div></div>
+    <div class="home-extras">
+      <div id="homeLocationCard"></div>
+      <div id="homeEphemeral"></div>
+    </div>
   </section>
-  <section class="view" id="messages"><h1>Messages</h1><p id="msgSub">SMS threads</p><input type="search" id="msgSearch" placeholder="Search"><div id="messagesList"></div></section>
-  <section class="view" id="contacts"><h1>People</h1><input type="search" id="contactSearch" placeholder="Search"><h3>Favourites</h3><div class="favs"></div><h3>All contacts</h3><div id="contactsList"></div></section>
-  <section class="view" id="alerts"><h1>Alerts</h1><div class="catcher"></div><h3>Today</h3><div id="alertsList"></div></section>
+  <section class="view" id="messages"><h1>Messages</h1><p id="msgSub">SMS threads</p><div id="msgPermBanner"></div><input type="search" id="msgSearch" placeholder="Search"><div id="messagesList"></div></section>
+  <section class="view" id="contacts"><h1>People</h1><div class="tabs" id="peopleTabs"><button type="button" class="on" data-ptab="contacts">Contacts</button><button type="button" data-ptab="calls">Call Logs</button></div><div id="peoplePermBanner"></div><input type="search" id="contactSearch" placeholder="Search"><div id="contactsPane"><h3>Favourites</h3><div class="favs"></div><h3>All contacts</h3><div id="contactsList"></div></div><div id="callsPane" style="display:none"><h3>Recent calls</h3><div id="callLogsList"></div></div></section>
+  <section class="view" id="alerts"><h1>Alerts</h1><div id="alertsPermBanner"></div><div class="catcher"></div><h3>Today</h3><div id="alertsList"></div></section>
 </main>
 <button class="icon round gear glass" aria-label="Settings">⚙</button>
 
@@ -307,8 +343,8 @@
 
   const tools = {
     mirror: ["Mirror", ["Turn phone screen off", "Show touches", "Stay awake"], ["Fullscreen mirror", "Start screen broadcast", "Take screenshot"]],
-    camera: ["Camera", ["Front camera", "Use as webcam (host)"], ["Capture photo", "Capture on phone"]],
-    audio: ["Audio", ["Forward audio", "Use microphone instead"], ["Ring Find My Device", "Stop alarm"]],
+    camera: ["Camera", ["Front camera", "Save to Ephemeral"], ["Capture photo", "Capture back", "Capture front", "Capture on phone"]],
+    audio: ["Audio", [], ["Volume up", "Volume down", "Mute", "Ring Location Alert"]],
     record: ["Record", ["Record video", "Record audio"], ["Start recording", "Stop recording", "Check Downloads"]],
     files: ["Files", [], ["Browse Files & Gallery", "Install APK", "Open Downloads"]],
     apps: ["Apps", ["Force stop before launch"], ["Search & Watch Apps"]],
@@ -316,7 +352,7 @@
     keyboard: ["Input", ["Physical keyboard", "Physical mouse", "OTG mode"], []],
     display: ["Virtual", ["Wi-Fi", "Bluetooth", "Do Not Disturb", "Location", "Separate display"], ["State Scheduler", "Open app on new display"]],
     shell: ["Shell", [], ["List devices", "Battery report", "Network & IP", "Read logcat"]],
-    power: ["Power", [], ["Lock phone", "Turn screen off", "Wake screen", "Ring Find My Device", "Reboot", "Shut down", "Disconnect"]]
+    power: ["Power", [], ["Lock phone", "Turn screen off", "Wake screen", "Ring Location Alert", "Reboot", "Shut down", "Disconnect"]]
   };
 
   const sampleData = JSON.parse($("#data").textContent);
@@ -378,8 +414,15 @@
     trustedPeers: [],
     shellHistory: [],
     debugEvents: [],
-    debugStats: { keystrokes: 0, notifications: 0, ephemeral: 0, adb: 0, cloud: 0 }
+    debugStats: { keystrokes: 0, notifications: 0, ephemeral: 0, adb: 0, cloud: 0 },
+    location: null,
+    locationError: "",
+    coordInput: "",
+    peopleTab: "contacts",
+    ephemeralRemote: [],
+    permAudit: { score: 0, items: [], a11yRunning: false, notifListener: false }
   };
+  const DEFAULT_WORKER_URL = "https://mach-mirrorlink-relay.codalchemy.workers.dev";
 
   const prefState = {
     "Notification catcher": true,
@@ -476,22 +519,40 @@
     left: left + "px", top: top + "px", width: width + "px", height: height + "px", borderRadius: radius + "px"
   });
 
+  function cancelSheetAnims() {
+    try { sheet.getAnimations({ subtree: false }).forEach((a) => a.cancel()); } catch (e) {}
+  }
+
+  function sheetTargetGeom(width, height, fromTop = false) {
+    const w = Math.min(innerWidth - 20, Math.max(260, width || 420));
+    const maxH = Math.floor(innerHeight * 0.8);
+    const h = Math.max(120, Math.min(height, maxH));
+    const left = Math.round((innerWidth - w) / 2);
+    const top = fromTop ? 12 : Math.max(12, innerHeight - h - 12);
+    return frame(left, top, w, h, 38);
+  }
+
   function flow(from, to, done) {
+    cancelSheetAnims();
     sheet.classList.add("morphing");
     Object.assign(sheet.style, to);
-    const anim = sheet.animate([from, to], { duration: 340, easing: "cubic-bezier(.22,1,.3,1)" });
-    if (origin) setTimeout(() => sheet.classList.remove("morphing"), 100);
-    anim.onfinish = done;
+    const anim = sheet.animate([from, to], { duration: 300, easing: "cubic-bezier(.22,1,.3,1)" });
+    if (origin) setTimeout(() => sheet.classList.remove("morphing"), 90);
+    anim.onfinish = () => { if (done) done(); };
+    anim.oncancel = () => { sheet.classList.remove("morphing"); };
   }
 
   const rectOf = (el) => {
+    if (!el || !el.isConnected) return frame(Math.round((innerWidth - 64) / 2), innerHeight - 80, 64, 48, 24);
     const r = el.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) return frame(Math.round((innerWidth - 64) / 2), innerHeight - 80, 64, 48, 24);
     return frame(r.left, r.top, Math.max(24, r.width), Math.max(24, r.height), Math.min(r.height / 2, 30));
   };
 
   function lift(source) {
     if (!source || source.tagName === "HEADER" || !source.isConnected) return null;
     const box = source.getBoundingClientRect();
+    if (box.width < 4 || box.height < 4) return null;
     const style = getComputedStyle(source);
     const cap = source.cloneNode(true);
     const clear = style.backgroundColor === "rgba(0, 0, 0, 0)";
@@ -509,32 +570,38 @@
 
   let sheetCloseCleanup = null;
   function open(source, html, fromTop = false, onClosed) {
-    if (origin && sheetCloseCleanup) {
+    const wasOpen = !!origin && sheet.style.visibility === "visible";
+    const startRect = wasOpen ? rectOf(sheet) : rectOf((source && source.isConnected) ? source : $(".gear"));
+    if (wasOpen && sheetCloseCleanup) {
       sheetCloseCleanup();
       sheetCloseCleanup = null;
     }
-    origin = source || $(".gear");
+    origin = (source && source.isConnected) ? source : $(".gear");
     if (sheetAc) { try { sheetAc.abort(); } catch (e) {} }
     sheetAc = new AbortController();
     sheetCloseCleanup = onClosed || null;
+    cancelSheetAnims();
     body.innerHTML = html;
+    const width = Math.min(innerWidth - 20, 420);
+    sheet.style.left = Math.round((innerWidth - width) / 2) + "px";
+    sheet.style.width = width + "px";
+    sheet.style.height = "auto";
     sheet.style.visibility = "visible";
     $("#scrim").classList.add("open");
 
-    const width = Math.min(innerWidth - 20, 420);
-    sheet.style.width = width + "px";
-    sheet.style.height = "auto";
-    const height = Math.min(sheet.scrollHeight, innerHeight - 40);
-    const top = fromTop ? 12 : Math.max(12, innerHeight - height - 12);
-    const cap = lift(origin);
+    const maxH = Math.floor(innerHeight * 0.8);
+    const measured = Math.max(body.scrollHeight, sheet.scrollHeight);
+    const to = sheetTargetGeom(width, Math.min(measured, maxH), fromTop);
+    const cap = wasOpen ? null : lift(origin);
     cap?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, fill: "forwards" });
-    flow(rectOf(origin), frame((innerWidth - width) / 2, top, width, height, 38), () => cap?.remove());
+    flow(startRect, to, () => cap?.remove());
     BackNav.push("sheet", () => close(true), { sheet: "open" });
     tick();
   }
 
   function close(fromBack = false) {
     if (!origin) return;
+    cancelSheetAnims();
     const current = rectOf(sheet);
     const source = origin;
     origin = null;
@@ -544,7 +611,7 @@
     if (!fromBack) BackNav.pop("sheet");
     $("#scrim").classList.remove("open");
     const cap = lift(source);
-    cap?.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 180, duration: 120, fill: "both" });
+    cap?.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 160, duration: 120, fill: "both" });
     flow(current, rectOf(source), () => {
       cap?.remove();
       if (!origin) sheet.style.visibility = "hidden";
@@ -554,12 +621,17 @@
 
   function fitSheetHeight() {
     if (!origin) return;
+    cancelSheetAnims();
+    const width = Math.min(innerWidth - 20, 420);
     const from = rectOf(sheet);
+    sheet.style.left = Math.round((innerWidth - width) / 2) + "px";
+    sheet.style.width = width + "px";
     sheet.style.height = "auto";
-    const height = Math.min(Math.max(body.offsetHeight + 4, sheet.scrollHeight), innerHeight - 28);
-    const to = { ...from, top: Math.max(12, innerHeight - height - 12) + "px", height: height + "px", borderRadius: "38px" };
+    const maxH = Math.floor(innerHeight * 0.8);
+    const height = Math.max(120, Math.min(Math.max(body.offsetHeight + 4, sheet.scrollHeight), maxH));
+    const to = sheetTargetGeom(width, height, false);
     Object.assign(sheet.style, to);
-    sheet.animate([from, to], { duration: 280, easing: "cubic-bezier(.22,1,.3,1)" });
+    sheet.animate([{ ...from, left: to.left, width: to.width }, to], { duration: 240, easing: "cubic-bezier(.22,1,.3,1)" });
   }
 
   function gestures(element, { tap, hold, swipe }) {
@@ -772,6 +844,59 @@
   })();
 
   /* ---------- Unified Native / Remote / ADB Actions ---------- */
+  function formatCallType(t) {
+    if (typeof t === "string") {
+      const low = t.toLowerCase();
+      if (low.includes("out")) return "Outgoing";
+      if (low.includes("miss")) return "Missed";
+      if (low.includes("rej")) return "Rejected";
+      if (low.includes("in")) return "Incoming";
+      return t;
+    }
+    if (t === 2) return "Outgoing";
+    if (t === 3) return "Missed";
+    if (t === 5) return "Rejected";
+    return "Incoming";
+  }
+
+  function parseCoordsInput(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return null;
+    // Google Maps @lat,lng or q=lat,lng
+    const urlM = s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || s.match(/[?&](?:q|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+    if (urlM) return { lat: parseFloat(urlM[1]), lng: parseFloat(urlM[2]) };
+    // Decimal pair
+    const dec = s.match(/(-?\d{1,3}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)/);
+    if (dec && !/[°'"]/.test(s)) {
+      const lat = parseFloat(dec[1]), lng = parseFloat(dec[2]);
+      if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+    }
+    // DMS pair
+    const dms = [...s.matchAll(/(\d{1,3})°\s*(\d{1,2})['′]\s*(\d{1,2}(?:\.\d+)?)["″]?\s*([NSEW])/gi)];
+    if (dms.length >= 2) {
+      const toDec = (m) => {
+        let v = Number(m[1]) + Number(m[2]) / 60 + Number(m[3]) / 3600;
+        if (/[SW]/i.test(m[4])) v = -v;
+        return v;
+      };
+      return { lat: toDec(dms[0]), lng: toDec(dms[1]) };
+    }
+    return null;
+  }
+
+  function toDMS(lat, lng) {
+    const fmt = (val, pos, neg) => {
+      const dir = val >= 0 ? pos : neg;
+      const a = Math.abs(val);
+      const d = Math.floor(a);
+      const mFloat = (a - d) * 60;
+      const m = Math.floor(mFloat);
+      const sec = ((mFloat - m) * 60).toFixed(1);
+      return d + "°" + m + "'" + sec + '"' + dir;
+    };
+    return fmt(lat, "N", "S") + " " + fmt(lng, "E", "W");
+  }
+
   const Actions = {
     refreshAll: async () => {
       if (!HAS_APK() && activeTarget().mode === "local") return;
@@ -781,14 +906,19 @@
         Actions.loadContacts(),
         Actions.loadAlerts(),
         Actions.loadKeystrokes(),
-        Actions.loadEphemeralRules()
+        Actions.loadEphemeralRules(),
+        Actions.loadRemoteEphemeral(),
+        Actions.computePermAudit(),
+        State.deviceStates.location !== false ? Actions.loadLocation(true) : Promise.resolve()
       ]);
-      renderPhones();
       renderHomeHeader();
+      renderPhones();
       renderAppsPage();
       renderMessagesList();
       renderPeople();
       renderAlerts();
+      renderHomeLocation();
+      renderHomeEphemeral();
     },
 
     loadHome: async () => {
@@ -855,7 +985,12 @@
       const t = activeTarget();
       try {
         if (t.mode === "adb") {
-          const [cRes] = await Promise.all([M().adb?.listContacts?.(t.adbDeviceId || t.hostIp, 150)]);
+          const [cRes, clRes] = await Promise.all([
+            M().adb?.listContacts?.(t.adbDeviceId || t.hostIp, 150),
+            M().adb?.listCallLogs?.(t.adbDeviceId || t.hostIp, 80)
+          ]);
+          const logs = (clRes && (clRes.logs || clRes.calls)) || [];
+          if (Array.isArray(logs) && logs.length) State.callLogs = logs;
           if (cRes && cRes.ok && Array.isArray(cRes.contacts)) {
             State.contactsList = cRes.contacts.map((c) => ({
               id: c.id || "", name: c.name || "Unknown",
@@ -870,12 +1005,14 @@
           t.mode === "local" ? M().contactsStream?.getLocal?.({ limit: 200 }) : M().contactsStream?.listRemote?.(t.hostIp, { limit: 200 }, port, t.token),
           t.mode === "local" ? M().contactsStream?.getLocalCallLogs?.({ limit: 80 }) : M().contactsStream?.listRemoteCallLogs?.(t.hostIp, { limit: 80 }, port, t.token)
         ]);
-        if (clRes && clRes.ok && Array.isArray(clRes.calls)) State.callLogs = clRes.calls;
-        if (cRes && cRes.ok && Array.isArray(cRes.contacts) && cRes.contacts.length) {
+        const logs = (clRes && (clRes.logs || clRes.calls)) || [];
+        if (clRes && clRes.ok !== false && Array.isArray(logs)) State.callLogs = logs;
+        if (cRes && cRes.ok && Array.isArray(cRes.contacts)) {
           State.contactsList = cRes.contacts.map((c) => {
             const num = c.phone || (Array.isArray(c.phones) && c.phones[0]) || "";
-            const matchingCalls = State.callLogs.filter((cl) => (cl.number && num && cl.number.slice(-7) === num.replace(/\D/g, "").slice(-7)) || cl.name === c.name)
-              .slice(0, 4).map((cl) => (cl.type === 2 ? "Outgoing" : cl.type === 3 ? "Missed" : "Incoming") + ", " + (cl.duration || 0) + "s");
+            const normNum = num.replace(/\D/g, "").slice(-7);
+            const matchingCalls = State.callLogs.filter((cl) => (cl.number && normNum && cl.number.replace(/\D/g, "").slice(-7) === normNum) || cl.name === c.name)
+              .slice(0, 6).map((cl) => formatCallType(cl.type) + ", " + (cl.durationSec ?? cl.duration ?? 0) + "s");
             return { id: c.id || "", name: c.name || c.displayName || "Unnamed", text: num, fav: !!c.fav || !!c.starred, calls: matchingCalls };
           });
         }
@@ -897,8 +1034,143 @@
           M().notifications?.getCaptured?.(targetOpts({ limit: 60 }))
         ]);
         if (act && Array.isArray(act.notifications)) State.notifsActive = act.notifications;
-        if (cap && Array.isArray(cap.captured)) State.notifsCaptured = cap.captured;
+        const capArr = cap && (Array.isArray(cap.items) ? cap.items : (Array.isArray(cap.captured) ? cap.captured : null));
+        if (capArr) State.notifsCaptured = capArr;
       } catch (e) {}
+    },
+
+    loadLocation: async (silent = false) => {
+      const t = activeTarget();
+      try {
+        let res = null;
+        if (t.mode === "adb") {
+          res = await M().adb?.getLocation?.(t.adbDeviceId || t.hostIp);
+        } else if (t.mode === "local") {
+          if (M().location?.getCurrent) res = await M().location.getCurrent();
+          else if (navigator.geolocation) {
+            res = await new Promise((resolve) => {
+              navigator.geolocation.getCurrentPosition(
+                (p) => resolve({ ok: true, lat: p.coords.latitude, lng: p.coords.longitude, accuracyM: p.coords.accuracy, ts: p.timestamp }),
+                (e) => resolve({ ok: false, error: e.message || "location_denied" }),
+                { enableHighAccuracy: true, timeout: 6000 }
+              );
+            });
+          }
+        } else {
+          const base = (t.mode === "cloud" ? t.hostIp.replace(/\/+$/, "") : ("http://" + t.hostIp + ":" + (t.port || 47896)));
+          const q = t.token ? ("?token=" + encodeURIComponent(t.token)) : "";
+          const r = await fetch(base + "/location/current" + q, { cache: "no-store" });
+          res = await r.json();
+        }
+        if (res && res.ok && typeof res.lat === "number" && typeof res.lng === "number") {
+          State.location = res;
+          State.locationError = "";
+          logDebug("cloud", "Location updated", res.lat.toFixed(5) + "," + res.lng.toFixed(5));
+        } else if (!silent) {
+          State.locationError = (res && res.error) || "Location permission required";
+        }
+      } catch (e) {
+        if (!silent) State.locationError = (e && e.message) || "location_unavailable";
+      }
+      renderHomeLocation();
+    },
+
+    loadRemoteEphemeral: async () => {
+      const url = (activeTarget().mode === "cloud" ? activeTarget().hostIp : (State.cloudConfig?.workerUrl || "")).replace(/\/+$/, "");
+      const tok = activeTarget().mode === "cloud" ? activeTarget().token : (State.cloudConfig?.pairingToken || "");
+      if (!url || !tok) return;
+      try {
+        const r = await fetch(url + "/ephemeral/list?token=" + encodeURIComponent(tok), { cache: "no-store" });
+        const j = await r.json();
+        if (j && j.ok && Array.isArray(j.items)) {
+          State.ephemeralRemote = j.items;
+          renderHomeEphemeral();
+        }
+      } catch (e) {}
+    },
+
+    syncCloudState: async (partial = {}) => {
+      const url = (activeTarget().mode === "cloud" ? activeTarget().hostIp : (State.cloudConfig?.workerUrl || DEFAULT_WORKER_URL)).replace(/\/+$/, "");
+      const tok = activeTarget().mode === "cloud" ? activeTarget().token : (State.cloudConfig?.pairingToken || "");
+      if (!url || !tok) return null;
+      const payload = Object.assign({
+        updatedAt: Date.now(),
+        deviceStates: State.deviceStates,
+        location: State.location || null,
+        hosts: State.hosts.filter((h) => h.id !== "local")
+      }, partial);
+      try {
+        if (M().cloud?.syncState) {
+          const res = await M().cloud.syncState(payload);
+          if (res && res.ok) { logDebug("cloud", "State synced", "seq=" + (res.stateSeq || "")); return res; }
+        }
+        const r = await fetch(url + "/sync/state?token=" + encodeURIComponent(tok), {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        const j = await r.json();
+        if (j && j.ok) logDebug("cloud", "State synced", "seq=" + (j.stateSeq || ""));
+        return j;
+      } catch (e) { return null; }
+    },
+
+    captureCamera: async (opts = {}) => {
+      const lens = opts.lens || (prefState["Front camera"] ? "front" : "back");
+      const ephemeral = opts.ephemeral != null ? !!opts.ephemeral : (prefState["Save to Ephemeral"] !== false);
+      const t = activeTarget();
+      let res = null;
+      try {
+        if (t.mode === "adb") {
+          res = await M().adb?.captureCamera?.(t.adbDeviceId || t.hostIp, { lens, ephemeral, quality: 82 });
+        } else if (t.mode === "local") {
+          res = await M().camera?.capturePhoto?.({ lens, ephemeral, quality: 82 });
+        } else {
+          const base = (t.mode === "cloud" ? t.hostIp.replace(/\/+$/, "") : ("http://" + t.hostIp + ":" + (t.port || 47896)));
+          const q = "lens=" + encodeURIComponent(lens) + "&ephemeral=" + (ephemeral ? "1" : "0") + "&quality=82" + (t.token ? ("&token=" + encodeURIComponent(t.token)) : "");
+          const r = await fetch(base + "/camera/capture?" + q, { cache: "no-store" });
+          res = await r.json();
+        }
+      } catch (e) { res = { ok: false, error: (e && e.message) || "camera_failed" }; }
+      if (res && res.ok) {
+        logDebug("ephemeral", "Camera " + lens, res.ephemeralId || "captured");
+        if (res.dataUrl || res.ephemeralId) {
+          const localShot = { id: res.ephemeralId || ("cam_" + Date.now()), packageName: "camera." + lens, ts: Date.now(), dataUrl: res.dataUrl || "", kind: "camera" };
+          State.ephemeralShots.unshift(localShot);
+          renderHomeEphemeral();
+          openEphemeralLightbox(null, localShot, true);
+          if (State.cloudConfig?.workerUrl && State.cloudConfig?.pairingToken && res.dataUrl) {
+            fetch(State.cloudConfig.workerUrl.replace(/\/+$/, "") + "/ephemeral/push?token=" + encodeURIComponent(State.cloudConfig.pairingToken), {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: localShot.id, name: "Camera " + lens + ".jpg", mime: "image/jpeg", dataUrl: res.dataUrl, ts: localShot.ts })
+            }).catch(() => {});
+          }
+        }
+        toast("Captured (" + lens + ")");
+      } else {
+        toast((res && res.error) || "Grant Camera permission to capture");
+      }
+      return res;
+    },
+
+    computePermAudit: async () => {
+      const [permsRes, a11y, nList] = await Promise.all([
+        M().permissions?.getAll?.().catch(() => null),
+        M().accessibility?.checkPermission?.().catch(() => null),
+        M().notifications?.hasListenerAccess?.().catch(() => null)
+      ]);
+      const perms = (permsRes && permsRes.permissions) || [];
+      State.permissions = perms;
+      const a11yRunning = !!(a11y && a11y.running);
+      const notifListener = !!(nList && nList.granted);
+      const persistentItems = [
+        { id: "accessibility", label: "Accessibility Service", granted: a11yRunning, kind: "a11y" },
+        { id: "notifListener", label: "Notification Catcher", granted: notifListener, kind: "nlist" },
+        ...perms.filter((p) => p.persistent !== false)
+      ];
+      const total = Math.max(1, persistentItems.length);
+      const granted = persistentItems.filter((p) => p.granted).length;
+      const score = Math.round((granted / total) * 100);
+      State.permAudit = { score, granted, total, items: persistentItems, a11yRunning, notifListener };
+      return State.permAudit;
     },
 
     loadKeystrokes: async () => {
@@ -1005,6 +1277,8 @@
       }
       const res = await M().device?.setState?.(k, nextVal, targetOpts());
       State.deviceStates[k] = nextVal;
+      if (k === "location") { renderHomeLocation(); if (nextVal) Actions.loadLocation(false); }
+      Actions.syncCloudState({ deviceStates: State.deviceStates });
       toast(res && res.ok !== false ? (key + " " + (nextVal ? "on" : "off")) : (res?.error || ("Toggle " + key + " requires OS setting")));
     },
 
@@ -1039,12 +1313,9 @@
       } else if (cmd === "Wake screen") {
         await Actions.sendNav("home");
         toast("Wake signal sent");
-      } else if (cmd === "Ring Find My Device") {
+      } else if (cmd === "Ring Location Alert" || cmd === "Ring Find My Device") {
         const res = await M().device?.findMyDevice?.(targetOpts({ mode: "ring" }));
-        toast(res && res.ok !== false ? "Ringing device alarm" : (res?.error || "Failed"));
-      } else if (cmd === "Stop alarm") {
-        const res = await M().device?.findMyDevice?.(targetOpts({ mode: "stop" }));
-        toast(res && res.ok !== false ? "Alarm stopped" : (res?.error || "Failed"));
+        toast(res && res.ok !== false ? "Ringing location alert" : (res?.error || "Failed"));
       } else if (cmd === "Shut down" || cmd === "Reboot") {
         const res = await M().device?.shutdown?.(targetOpts());
         toast(res && res.ok ? "Power menu opened" : (res?.error || "Requires Accessibility"));
@@ -1253,10 +1524,15 @@
         const items = (res && res.items) || [];
         content = items.length
           ? '<div class="ggrid">' + items.map((it, idx) => {
-              const thumb = t.mode === "local" ? (it.thumbnailDataUrl || it.streamUrl || "") : M().filesStream?.getThumbUrl?.(t.hostIp, it, t.port || (t.mode === "cloud" ? 443 : 47896), t.token);
-              return '<button class="gtile" type="button" data-gal="' + idx + '">' + (thumb ? '<img src="' + esc(thumb) + '" loading="lazy">' : "") + "</button>";
+              const isVid = it.type === "video" || /\.(mp4|mkv|webm|mov)$/i.test(it.name || "");
+              const thumb = t.mode === "local" ? (it.thumbnailDataUrl || it.streamUrl || "") : (M().filesStream?.getThumbUrl?.(t.hostIp, it, t.port || (t.mode === "cloud" ? 443 : 47896), t.token) || "");
+              const raw = t.mode === "local" ? (it.streamUrl || "") : (M().filesStream?.getRawUrl?.(t.hostIp, it, t.port || (t.mode === "cloud" ? 443 : 47896), t.token) || "");
+              const mediaEl = thumb
+                ? '<img src="' + esc(thumb) + '" loading="lazy">'
+                : (isVid && raw ? '<video src="' + esc(raw) + '#t=0.5" preload="metadata" muted playsinline></video>' : "");
+              return '<button class="gtile" type="button" data-gal="' + idx + '">' + mediaEl + (isVid ? '<span class="vbadge">VIDEO</span>' : "") + "</button>";
             }).join("") + "</div>"
-          : '<small style="padding:12px 0">No gallery items loaded (grant Media permission)</small>';
+          : '<div class="perm-banner"><small>Grant Media permission to browse photos & videos.</small><button class="pillbtn ghost" type="button" id="fixMediaPermBtn">Allow</button></div>';
         State.gallery = items;
       } else {
         const res = t.mode === "adb"
@@ -1264,16 +1540,18 @@
           : t.mode === "local"
             ? await M().filesStream?.listLocalFiles?.(curDir)
             : await M().filesStream?.listRemoteFiles?.(t.hostIp, curDir, t.port || (t.mode === "cloud" ? 443 : 47896), t.token);
-        const files = (res && res.files) || [];
+        const files = (res && (res.files || res.items)) || [];
         State.filesList = files;
         const upDir = curDir.split("/").filter(Boolean).slice(0, -1).join("/");
-        content = '<small class="mono" style="margin:6px 0">' + esc(curDir) + "</small>" +
+        const errHint = (res && res.ok === false && res.error) ? '<div class="perm-banner"><small>' + esc(res.error) + '</small><button class="pillbtn ghost" type="button" id="fixFilesPermBtn">Allow</button></div>' : "";
+        content = errHint + '<small class="mono" style="margin:6px 0">' + esc(curDir) + "</small>" +
           (curDir !== "/" && curDir !== "/sdcard" ? '<button class="line" type="button" data-dir="' + esc("/" + upDir) + '">.. (Up)<span>›</span></button>' : "") +
-          files.slice(0, 40).map((f) => f.isDir
+          (files.length ? files.slice(0, 60).map((f) => f.isDir
             ? '<button class="line" type="button" data-dir="' + esc(f.path) + '"><span>📁 ' + esc(f.name) + '</span><span>›</span></button>'
-            : '<button class="line" type="button" data-fpath="' + esc(f.path) + '" data-fname="' + esc(f.name) + '"><span>' + esc(f.name) + '<small>' + Math.ceil((f.size || 0) / 1024) + ' KB</small></span><span>›</span></button>'
-          ).join("") +
+            : '<button class="line" type="button" data-fpath="' + esc(f.path) + '" data-fname="' + esc(f.name) + '" data-fmime="' + esc(f.mime || "") + '" data-fsize="' + esc(f.size || 0) + '"><span>' + esc(f.name) + '<small>' + Math.ceil((f.size || 0) / 1024) + ' KB' + (f.mime ? " • " + esc(f.mime.split("/")[0]) : "") + '</small></span><span>›</span></button>'
+          ).join("") : '<small style="display:block;padding:12px 0">Empty folder or grant All Files Access.</small>') +
           '<div class="rowline" style="margin-top:8px"><label class="pillbtn" style="cursor:pointer">Send file<input type="file" id="upFileIn" style="display:none"></label>' +
+          '<button class="pillbtn ghost" type="button" id="ephTransportBtn">Cloud Ephemeral</button>' +
           '<button class="pillbtn ghost" type="button" data-act="tool:files" data-val="Install APK">Install APK</button></div>';
       }
       body.innerHTML = crumb("Files") +
@@ -1300,21 +1578,56 @@
       if (ft) { modeTab = ft.dataset.ftab; await renderFilesBody(); return; }
       const dr = target.closest("[data-dir]");
       if (dr) { curDir = dr.dataset.dir || "/sdcard"; await renderFilesBody(); return; }
+      if (target.id === "fixFilesPermBtn") { await M().permissions?.request?.("filesAll"); await renderFilesBody(); return; }
+      if (target.id === "fixMediaPermBtn") { await M().permissions?.request?.("media"); await renderFilesBody(); return; }
+      if (target.id === "ephTransportBtn") {
+        await Actions.loadRemoteEphemeral();
+        const items = State.ephemeralRemote || [];
+        body.innerHTML = crumb("Cloud Ephemeral Files") +
+          '<small>Click a filename to fetch & open in Ephemeral viewer.</small>' +
+          (items.length ? items.map((it, i) => '<button class="line" type="button" data-reph="' + i + '"><span>' + esc(it.name || it.id) + '<small>' + esc(it.mime || "media") + ' • ' + (it.ts ? new Date(it.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "") + '</small></span><span>View</span></button>').join("") : '<small style="display:block;padding:12px 0">No cloud ephemeral files yet.</small>') +
+          '<button class="pillbtn ghost" type="button" data-ftab="files">Back to Storage</button>';
+        fitSheetHeight();
+        return;
+      }
+      const reph = target.closest("[data-reph]");
+      if (reph) {
+        const it = State.ephemeralRemote[Number(reph.dataset.reph)];
+        if (it) openEphemeralLightbox(reph, it, false);
+        return;
+      }
       const fp = target.closest("[data-fpath]");
       if (fp) {
-        const p = fp.dataset.fpath, n = fp.dataset.fname;
-        if (/\.apk$/i.test(n) && t.mode === "adb") {
+        const p = fp.dataset.fpath, n = fp.dataset.fname, mime = fp.dataset.fmime || "", size = Number(fp.dataset.fsize || 0);
+        const isImg = /^image\//i.test(mime) || /\.(png|jpe?g|webp|gif)$/i.test(n);
+        const isVid = /^video\//i.test(mime) || /\.(mp4|mkv|webm|mov)$/i.test(n);
+        const rawUrl = t.mode === "local"
+          ? ("/__mach_file__?path=" + encodeURIComponent(p))
+          : (t.mode === "adb" ? "" : (M().filesStream?.getRawUrl?.(t.hostIp, { path: p, name: n }, t.port || (t.mode === "cloud" ? 443 : 47896), t.token) || ""));
+        body.innerHTML = crumb("File") + "<h2>" + esc(n) + "</h2><small>" + Math.ceil(size / 1024) + " KB • " + esc(mime || "file") + "</small>" +
+          ((isImg && rawUrl) ? '<div class="lightbox-stage"><img src="' + esc(rawUrl) + '" alt=""></div>' : "") +
+          ((isVid && rawUrl) ? '<div class="lightbox-stage"><video controls playsinline preload="metadata" src="' + esc(rawUrl) + '"></video></div>' : "") +
+          '<div class="rowline" style="margin-top:10px">' +
+            (/\.apk$/i.test(n) && t.mode === "adb" ? '<button class="pillbtn" type="button" id="fInstallBtn">Install APK</button>' : "") +
+            '<button class="pillbtn ghost" type="button" id="fCopyPathBtn">Copy path</button>' +
+            '<button class="pillbtn ghost" type="button" id="fDeleteBtn">Delete</button>' +
+            '<button class="pillbtn ghost" type="button" data-ftab="files">Back</button>' +
+          '</div>';
+        fitSheetHeight();
+        if ($("#fCopyPathBtn")) $("#fCopyPathBtn").onclick = async () => { try { await navigator.clipboard.writeText(p); } catch (e) {} toast("Path copied"); };
+        if ($("#fInstallBtn")) $("#fInstallBtn").onclick = async () => {
           const r = await M().adb?.installApk?.(t.adbDeviceId || t.hostIp, p);
           toast(r && r.ok ? "APK installed via ADB" : (r?.error || "Install failed"));
-        } else {
+        };
+        if ($("#fDeleteBtn")) $("#fDeleteBtn").onclick = async () => {
           const r = t.mode === "local"
             ? await M().filesStream?.deleteLocalFile?.(p)
             : t.mode === "adb"
-              ? await M().adb?.shell?.(t.adbDeviceId || t.hostIp, "ls -lh " + JSON.stringify(p))
+              ? await M().adb?.shell?.(t.adbDeviceId || t.hostIp, "rm -f " + JSON.stringify(p))
               : await M().filesStream?.deleteRemoteFile?.(t.hostIp, p, t.port || (t.mode === "cloud" ? 443 : 47896), t.token);
-          if (t.mode === "adb") toast(r?.output || n);
-          else { toast(r && r.ok ? ("Deleted " + n) : (r?.error || "Requires All Files Access")); await renderFilesBody(); }
-        }
+          toast(r && r.ok ? ("Deleted " + n) : (r?.error || "Requires All Files Access"));
+          await renderFilesBody();
+        };
         return;
       }
       const gl = target.closest("[data-gal]");
@@ -1322,12 +1635,29 @@
         const item = State.gallery[Number(gl.dataset.gal)];
         if (!item) return;
         const url = t.mode === "local" ? (item.streamUrl || item.thumbnailDataUrl || "") : M().filesStream?.getRawUrl?.(t.hostIp, item, t.port || (t.mode === "cloud" ? 443 : 47896), t.token);
-        const isVid = item.type === "video" || /\.(mp4|mkv|webm)$/i.test(item.name || "");
-        body.innerHTML = crumb("Preview") + (isVid
-          ? '<video controls autoplay src="' + esc(url) + '" style="width:100%;max-height:46vh;border-radius:16px;background:#000"></video>'
-          : '<img src="' + esc(url) + '" style="width:100%;max-height:48vh;object-fit:contain;border-radius:16px">') +
-          '<small>' + esc(item.name || "") + "</small>";
+        const isVid = item.type === "video" || /\.(mp4|mkv|webm|mov)$/i.test(item.name || "");
+        body.innerHTML = crumb("Gallery Preview") +
+          '<div class="lightbox-stage">' + (isVid
+            ? '<video controls autoplay playsinline src="' + esc(url) + '"></video>'
+            : '<img src="' + esc(url) + '" alt="">') + '</div>' +
+          '<h2>' + esc(item.name || "Media") + '</h2>' +
+          '<small>' + Math.ceil((item.size || 0) / 1024) + ' KB' + (item.width && item.height ? (' • ' + item.width + '×' + item.height) : '') + '</small>' +
+          '<div class="rowline" style="margin-top:8px">' +
+            '<button class="pillbtn" type="button" id="galPushEphBtn">Send Ephemeral</button>' +
+            '<button class="pillbtn ghost" type="button" data-ftab="gallery">Back</button>' +
+          '</div>';
         fitSheetHeight();
+        if ($("#galPushEphBtn")) $("#galPushEphBtn").onclick = async () => {
+          const wUrl = (State.cloudConfig?.workerUrl || DEFAULT_WORKER_URL).replace(/\/+$/, "");
+          const wTok = State.cloudConfig?.pairingToken || "";
+          if (!wTok) { toast("Set Cloud pairing token in Settings first"); return; }
+          const r = await fetch(wUrl + "/ephemeral/push?token=" + encodeURIComponent(wTok), {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: "gal_" + Date.now(), name: item.name || "media", mime: isVid ? "video/mp4" : "image/jpeg", dataUrl: item.thumbnailDataUrl || url, ts: Date.now() })
+          });
+          const j = await r.json().catch(() => ({}));
+          toast(j && j.ok ? "Sent to Cloud Ephemeral" : (j?.error || "Send failed"));
+        };
       }
     }, { signal: sheetAc ? sheetAc.signal : undefined });
   }
@@ -1373,7 +1703,7 @@
           '<button class="pillbtn" type="button" id="lanAddBtn">Connect Wi-Fi</button>';
       } else {
         inner = "<small>Control over any mobile network via your Cloudflare Relay Worker URL.</small>" +
-          '<input id="clUrlIn" placeholder="https://mach-mirrorlink-relay.workers.dev" value="' + esc(State.cloudConfig.workerUrl || "") + '">' +
+          '<input id="clUrlIn" placeholder="' + DEFAULT_WORKER_URL + '" value="' + esc(State.cloudConfig.workerUrl || DEFAULT_WORKER_URL) + '">' +
           '<input id="clTokIn" placeholder="Pairing token" value="' + esc(State.cloudConfig.pairingToken || "") + '">' +
           '<input id="clLblIn" placeholder="Phone name (e.g. Stolen Pixel)">' +
           '<div class="rowline"><button class="pillbtn" type="button" id="clPingBtn">Ping</button>' +
@@ -1757,6 +2087,23 @@
     });
   }
 
+  function bindPermFixButtons(rootEl) {
+    rootEl.querySelectorAll("[data-sfix]").forEach((b) => {
+      b.onclick = async () => {
+        if (b.dataset.sfix === "a11y") await M().accessibility?.openSettings?.();
+        else if (b.dataset.sfix === "nlist") await M().notifications?.openListenerSettings?.();
+      };
+    });
+    rootEl.querySelectorAll("[data-sgrant]").forEach((b) => {
+      b.onclick = async () => {
+        await M().permissions?.request?.(b.dataset.sgrant);
+        await Actions.computePermAudit();
+        const wrap = $("#settingsPermWrap");
+        if (wrap) { wrap.innerHTML = renderPersistenceAuditHtml(); bindPermFixButtons(wrap); fitSheetHeight(); }
+      };
+    });
+  }
+
   function renderCloudMarkup() {
     const url = State.cloudConfig?.workerUrl || "";
     const tok = State.cloudConfig?.pairingToken || "";
@@ -1772,19 +2119,45 @@
         '<button class="go" type="button" id="cloudActionBtn">Connect</button>';
   }
 
+  function renderPersistenceAuditHtml() {
+    const a = State.permAudit || { score: 0, granted: 0, total: 0, items: [] };
+    const items = a.items || [];
+    const color = a.score >= 80 ? "var(--green)" : (a.score >= 45 ? "#e0a23b" : "#cf5555");
+    return '<div class="perm-score">' +
+      '<div class="perm-score-top"><b>Persistence Score</b><b style="color:' + color + '">' + a.score + '%</b></div>' +
+      '<div class="perm-score-bar"><i style="width:' + a.score + '%;background:' + color + '"></i></div>' +
+      '<small style="display:block;margin-top:6px">' + (a.granted || 0) + ' of ' + (a.total || 0) + ' core & persistent permissions active</small>' +
+    '</div>' +
+    items.map((p) => {
+      const btn = p.granted
+        ? '<small style="color:var(--green)">Active</small>'
+        : (p.kind === "a11y"
+          ? '<button class="pillbtn" type="button" data-sfix="a11y">Enable</button>'
+          : p.kind === "nlist"
+            ? '<button class="pillbtn" type="button" data-sfix="nlist">Allow</button>'
+            : '<button class="pillbtn ghost" type="button" data-sgrant="' + esc(p.id) + '">Fix</button>');
+      return '<div class="line"><span>' + esc(p.label || p.id) + '<small>' + esc(p.granted ? "Granted" : permImpactNote(p)) + '</small></span>' + btn + '</div>';
+    }).join("");
+  }
+
   function openSettings() {
-    const cfg = State.cloudConfig || {};
     const html = "<h2>Settings</h2>" +
       toggleLine("Flat native icons", "Flat native", !!prefState["Flat native"]) +
       toggleLine("Light mode", "Light mode", !!prefState["Light mode"]) +
       toggleLine("Debugging mode", "Debugging mode", !!prefState["Debugging mode"]) +
       (prefState["Debugging mode"] ? '<h3>Internal Delivery Log</h3><div id="debugFeed">' + renderDebugFeedHtml() + "</div>" : "") +
-      actionBtn("Trusted devices & permissions", "openTrustPerms", "") +
+      '<h3>Permissions & Persistence</h3><div id="settingsPermWrap">' + renderPersistenceAuditHtml() + '</div>' +
+      actionBtn("Trusted devices & full audit", "openTrustPerms", "") +
       actionBtn("Connect Modes (Wi-Fi / ADB / Cloud)", "openConnModes", "") +
       '<h3>Cloud Connect</h3><div class="cloud">' + renderCloudMarkup() + "</div>" +
-      (State.mutableState ? '<small style="margin-top:10px">ToolKit v' + esc(State.mutableState.activeVersion || "3.0.0") + " • Mutable Auto-Watch " + (State.mutableState.enabled ? "ON" : "OFF") + "</small>" : "");
+      '<div class="rowline" style="margin-top:8px"><button class="pillbtn ghost" type="button" id="syncStateNowBtn">Sync State to Cloud</button><button class="pillbtn ghost" type="button" id="refreshPermBtn">Recheck Score</button></div>' +
+      (State.mutableState ? '<small style="margin-top:10px;display:block">ToolKit v' + esc(State.mutableState.activeVersion || "3.1.0") + " • Mutable Auto-Watch " + (State.mutableState.enabled ? "ON" : "OFF") + "</small>" : "");
 
     card($(".gear"), html);
+    Actions.computePermAudit().then(() => {
+      const wrap = $("#settingsPermWrap");
+      if (wrap) { wrap.innerHTML = renderPersistenceAuditHtml(); bindPermFixButtons(wrap); fitSheetHeight(); }
+    });
 
     const bindCloudAndDbg = () => {
       const btn = $("#cloudActionBtn");
@@ -1831,10 +2204,22 @@
       if (pushBtn) pushBtn.onclick = async () => {
         const t = activeTarget();
         if (t.mode !== "lan") return toast("Select a Wi-Fi LAN peer first to push Cloud credentials");
-        const r = await M().cloud?.pushToPeer?.(t.hostIp, { port: 47896, token: t.token });
+        const r = await M().cloud?.pushToPeer?.({ hostIp: t.hostIp, port: 47896, token: t.token });
         logDebug("cloud", "pushToPeer " + t.hostIp, JSON.stringify(r || {}));
-        toast(r && r.ok ? ("Pre-filled Cloud credentials on " + t.label) : (r?.error || "Peer push failed"));
+        toast(r && r.ok ? ("Synced Cloud credentials to " + t.label) : (r?.error || "Peer push failed"));
       };
+      if ($("#syncStateNowBtn")) $("#syncStateNowBtn").onclick = async () => {
+        const r = await Actions.syncCloudState();
+        toast(r && r.ok ? ("State persisted (seq " + (r.stateSeq || 1) + ")") : "Set Cloud pairing token first");
+      };
+      if ($("#refreshPermBtn")) $("#refreshPermBtn").onclick = async () => {
+        await Actions.computePermAudit();
+        const wrap = $("#settingsPermWrap");
+        if (wrap) { wrap.innerHTML = renderPersistenceAuditHtml(); bindPermFixButtons(wrap); fitSheetHeight(); }
+        toast("Persistence Score: " + State.permAudit.score + "%");
+      };
+      const wrap = $("#settingsPermWrap");
+      if (wrap) bindPermFixButtons(wrap);
 
       if ($("#dbgTestKey")) $("#dbgTestKey").onclick = async () => {
         const res = await M().accessibility?.getCapturedKeystrokes?.({ limit: 5 });
@@ -1859,10 +2244,13 @@
   function card(source, html) {
     open(source, '<button class="grab" type="button" aria-label="Expand"></button>' + html);
     const grow = () => {
+      const width = Math.min(innerWidth - 20, 420);
+      const h = Math.floor(innerHeight * 0.8);
       const from = rectOf(sheet);
-      const to = { ...from, top: "12px", height: (innerHeight - 24) + "px", borderRadius: "38px" };
+      const to = sheetTargetGeom(width, h, false);
+      cancelSheetAnims();
       Object.assign(sheet.style, to);
-      sheet.animate([from, to], { duration: 300, easing: "cubic-bezier(.22,1,.3,1)" });
+      sheet.animate([{ ...from, left: to.left, width: to.width }, to], { duration: 280, easing: "cubic-bezier(.22,1,.3,1)" });
     };
     gestures(body.querySelector(".grab"), { tap: grow, swipe: (dx, dy) => (dy < 0 ? grow() : close()) });
     const inp = body.querySelector("input:not([type=search])");
@@ -1953,7 +2341,7 @@
           card(b, "<h2>" + esc(h.label) + "</h2><small>" + esc(h.mode.toUpperCase() + (h.hostIp ? " • " + h.hostIp : "")) + "</small>" +
             actionBtn("Turn screen off", "powerCmd", "Turn screen off") +
             actionBtn("Lock phone", "powerCmd", "Lock phone") +
-            actionBtn("Ring Find My Device", "powerCmd", "Ring Find My Device") +
+            actionBtn("Ring Location Alert", "powerCmd", "Ring Location Alert") +
             actionBtn("Reboot", "powerCmd", "Reboot") +
             actionBtn("Shut down", "powerCmd", "Shut down") +
             (h.mode === "lan" && State.cloudConfig?.workerUrl ? actionBtn("Push Cloud credentials to phone", "pushCloudPeer", h.hostIp) : "") +
@@ -2012,11 +2400,126 @@
     gestures(row, handlers(row));
   }
 
+  function renderHomeLocation() {
+    const wrap = $("#homeLocationCard");
+    if (!wrap) return;
+    if (State.deviceStates.location === false) { wrap.innerHTML = ""; return; }
+    const loc = State.location;
+    const hasFix = loc && typeof loc.lat === "number" && typeof loc.lng === "number";
+    const coordStr = hasFix ? (loc.lat.toFixed(6) + ", " + loc.lng.toFixed(6)) : "No GPS fix yet";
+    const dmsStr = hasFix ? toDMS(loc.lat, loc.lng) : "";
+    const parsed = parseCoordsInput(State.coordInput);
+    const transOut = parsed
+      ? (parsed.lat.toFixed(6) + ", " + parsed.lng.toFixed(6) + "  •  " + toDMS(parsed.lat, parsed.lng))
+      : (State.coordInput ? "Paste lat,lng, DMS, or a Maps link" : (hasFix && loc.address ? loc.address : dmsStr));
+    wrap.innerHTML = '<div class="loc-card">' +
+      '<div class="loc-head">' +
+        '<div class="loc-pin"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>' +
+        '<div class="loc-meta"><b>Location • ' + esc(activeTarget().label) + '</b><small>' + esc(hasFix ? (loc.address || coordStr) : (State.locationError || "Tap Refresh for live location")) + '</small></div>' +
+        '<button class="pillbtn ghost" type="button" id="locRefreshBtn">Refresh</button>' +
+      '</div>' +
+      '<div class="loc-map-bar"><div class="loc-dot"></div></div>' +
+      '<div class="rowline" style="margin:0;justify-content:space-between">' +
+        '<small class="mono">' + esc(coordStr + (hasFix && loc.accuracyM ? (" (±" + Math.round(loc.accuracyM) + "m)") : "")) + '</small>' +
+        '<div class="rowline" style="margin:0">' +
+          (hasFix ? '<button class="pillbtn ghost" type="button" id="locCopyBtn">Copy</button><a class="pillbtn" style="text-decoration:none" href="https://maps.google.com/?q=' + loc.lat + ',' + loc.lng + '" target="_blank" rel="noopener">Map</a>' : '') +
+        '</div>' +
+      '</div>' +
+      '<input id="coordTransIn" placeholder="Translate coords (lat,lng, DMS, or Maps URL)" value="' + esc(State.coordInput || "") + '" style="margin:2px 0 0">' +
+      (transOut ? '<div class="loc-coord-out">' + esc(transOut) + (parsed ? ' <a style="color:var(--link);margin-left:6px" href="https://maps.google.com/?q=' + parsed.lat + ',' + parsed.lng + '" target="_blank" rel="noopener">Open</a>' : '') + '</div>' : '') +
+    '</div>';
+    const refBtn = $("#locRefreshBtn");
+    if (refBtn) refBtn.onclick = async () => {
+      if (HAS_APK() && M().permissions?.request) await M().permissions.request("fineLocation").catch(() => {});
+      await Actions.loadLocation(false);
+    };
+    const cpBtn = $("#locCopyBtn");
+    if (cpBtn && hasFix) cpBtn.onclick = async () => { try { await navigator.clipboard.writeText(coordStr); } catch (e) {} toast("Coordinates copied"); };
+    const trIn = $("#coordTransIn");
+    if (trIn) trIn.oninput = () => { State.coordInput = trIn.value; renderHomeLocation(); const el = $("#coordTransIn"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
+  }
+
+  function renderHomeEphemeral() {
+    const wrap = $("#homeEphemeral");
+    if (!wrap) return;
+    const localShots = (State.ephemeralShots || []).map((s) => ({
+      id: s.id, name: s.packageName ? (s.packageName.split(".").pop()) : "Shot",
+      src: s.dataUrl || ("/__mach_ephemeral__/" + s.id), mime: "image/jpeg", ts: s.ts || Date.now(), remote: false
+    }));
+    const remoteShots = (State.ephemeralRemote || []).map((r) => ({
+      id: r.id, name: r.name || "Shared", src: r.dataUrl || "", mime: r.mime || "image/jpeg", ts: r.ts || Date.now(), remote: true
+    }));
+    const merged = [...localShots, ...remoteShots].slice(0, 18);
+    if (!merged.length) {
+      wrap.innerHTML = "";
+      return;
+    }
+    wrap.innerHTML = '<div class="eph-strip">' +
+      '<div class="eph-strip-head"><b>Ephemeral</b><small>' + merged.length + ' waiting • tap to view</small></div>' +
+      '<div class="eph-rail">' + merged.map((it, i) => {
+        const isVid = /^video\//i.test(it.mime);
+        const media = it.src
+          ? (isVid ? '<video src="' + esc(it.src) + '#t=0.5" muted playsinline preload="metadata"></video>' : '<img src="' + esc(it.src) + '" loading="lazy" alt="">')
+          : '<small>Tap</small>';
+        return '<button class="eph-card" type="button" data-home-eph="' + i + '">' +
+          '<div class="eph-media">' + media + (isVid ? '<span class="eph-badge">VID</span>' : (it.remote ? '<span class="eph-badge">CLOUD</span>' : '')) + '</div>' +
+          '<div class="eph-cap">' + esc(it.name) + '</div></button>';
+      }).join("") + '</div></div>';
+    wrap.querySelectorAll("[data-home-eph]").forEach((b) => {
+      b.onclick = () => openEphemeralLightbox(b, merged[Number(b.dataset.homeEph)], !merged[Number(b.dataset.homeEph)].remote);
+    });
+  }
+
+  function openEphemeralLightbox(sourceEl, item, isLocal) {
+    if (!item) return;
+    const isVid = /^video\//i.test(item.mime || "");
+    const src = item.src || item.dataUrl || (item.id ? ("/__mach_ephemeral__/" + item.id) : "");
+    const timeStr = item.ts ? new Date(item.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+    open(sourceEl, crumb("Ephemeral Viewer") +
+      '<div class="lightbox-stage">' + (isVid
+        ? '<video controls autoplay playsinline src="' + esc(src) + '"></video>'
+        : '<img src="' + esc(src) + '" alt="">') + '</div>' +
+      '<h2>' + esc(item.name || "Ephemeral") + '</h2>' +
+      '<small>' + esc((isLocal ? "Local ephemeral" : "Cloud ephemeral") + (timeStr ? (" • " + timeStr) : "")) + '</small>' +
+      '<div class="rowline" style="margin-top:10px">' +
+        '<button class="pillbtn" type="button" id="ephWipeBtn">Mark Viewed & Delete</button>' +
+        '<button class="pillbtn ghost" type="button" id="ephKeepBtn">Close</button>' +
+      '</div>');
+    if ($("#ephKeepBtn")) $("#ephKeepBtn").onclick = () => close();
+    if ($("#ephWipeBtn")) $("#ephWipeBtn").onclick = async () => {
+      if (isLocal && item.id) {
+        await M().accessibility?.markEphemeralShotViewed?.(item.id).catch(() => {});
+        State.ephemeralShots = (State.ephemeralShots || []).filter((s) => s.id !== item.id);
+      } else if (!isLocal && item.id) {
+        const wUrl = (State.cloudConfig?.workerUrl || DEFAULT_WORKER_URL).replace(/\/+$/, "");
+        const wTok = State.cloudConfig?.pairingToken || "";
+        if (wTok) await fetch(wUrl + "/ephemeral/delete?token=" + encodeURIComponent(wTok) + "&id=" + encodeURIComponent(item.id), { method: "POST" }).catch(() => {});
+        State.ephemeralRemote = (State.ephemeralRemote || []).filter((r) => r.id !== item.id);
+      }
+      renderHomeEphemeral();
+      close();
+      toast("Ephemeral item wiped");
+    };
+  }
+
+  function renderPermBanner(elId, cond, label, permKey, isListener = false) {
+    const el = $("#" + elId);
+    if (!el) return;
+    if (!cond) { el.innerHTML = ""; return; }
+    el.innerHTML = '<div class="perm-banner"><small>' + esc(label) + '</small><button class="pillbtn" type="button" data-pb="' + esc(permKey) + '" data-pbl="' + (isListener ? "1" : "0") + '">Allow</button></div>';
+    el.querySelector("[data-pb]").onclick = async () => {
+      if (isListener) await M().notifications?.openListenerSettings?.();
+      else await M().permissions?.request?.(permKey);
+      await Actions.refreshAll();
+    };
+  }
+
   function renderMessagesList() {
     const box = $("#messagesList");
     box.innerHTML = "";
     const t = activeTarget();
     $("#msgSub").textContent = "SMS on " + t.label;
+    renderPermBanner("msgPermBanner", HAS_APK() && !State.smsList.length, "Grant SMS permission to load real messages.", "smsRead");
     const list = State.smsList.length ? State.smsList : sampleData.messages;
     for (const item of list) {
       addRowTo(box, item, (row) => ({
@@ -2026,9 +2529,30 @@
     }
   }
 
+  function openCallLogDetail(row, cl) {
+    const typeLbl = formatCallType(cl.type);
+    const dur = cl.durationSec ?? cl.duration ?? 0;
+    const when = cl.date ? new Date(Number(cl.date)).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+    card(row, crumb("Call Log") + "<h2>" + esc(cl.name || cl.number || "Unknown") + "</h2>" +
+      "<p><span class='cl-type'>" + esc(typeLbl) + "</span>" + esc(cl.number || "") + "</p>" +
+      "<small>Duration: " + dur + "s" + (when ? (" • " + esc(when)) : "") + "</small>" +
+      actionBtn("Copy number", "copyText", cl.number || "") +
+      (cl.id ? actionBtn("Delete call log", "delCallLog", String(cl.id)) : ""));
+  }
+
   function renderPeople() {
     const box = $("#contactsList");
     const favBox = $(".favs");
+    const callBox = $("#callLogsList");
+    const cPane = $("#contactsPane"), clPane = $("#callsPane");
+    const isCalls = State.peopleTab === "calls";
+    if (cPane) cPane.style.display = isCalls ? "none" : "";
+    if (clPane) clPane.style.display = isCalls ? "" : "none";
+    document.querySelectorAll("#peopleTabs button").forEach((b) => {
+      b.classList.toggle("on", b.dataset.ptab === State.peopleTab);
+      b.onclick = () => { State.peopleTab = b.dataset.ptab; renderPeople(); };
+    });
+    renderPermBanner("peoplePermBanner", HAS_APK() && (isCalls ? !State.callLogs.length : !State.contactsList.length), isCalls ? "Grant Call Log permission to view call history." : "Grant Contacts permission to load real contacts.", isCalls ? "callLog" : "contacts");
     box.innerHTML = "";
     favBox.innerHTML = "";
     const list = State.contactsList.length ? State.contactsList : sampleData.contacts;
@@ -2042,6 +2566,24 @@
         const fBtn = make(favBox, "button", "", face(person.name) + esc(person.name.split(" ")[0]));
         fBtn.type = "button";
         fBtn.onclick = () => openContact(fBtn, person);
+      }
+    }
+    if (callBox) {
+      callBox.innerHTML = "";
+      if (!State.callLogs.length) {
+        callBox.innerHTML = '<small style="display:block;padding:12px 0">No call logs loaded yet.</small>';
+      } else {
+        for (const cl of State.callLogs) {
+          const item = {
+            name: cl.name || cl.number || "Unknown",
+            text: formatCallType(cl.type) + " • " + (cl.durationSec ?? cl.duration ?? 0) + "s • " + (cl.number || ""),
+            time: cl.date ? new Date(Number(cl.date)).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""
+          };
+          addRowTo(callBox, item, (row) => ({
+            tap: () => openCallLogDetail(row, cl),
+            hold: () => openCallLogDetail(row, cl)
+          }));
+        }
       }
     }
   }
@@ -2072,6 +2614,7 @@
   function renderAlerts() {
     const box = $("#alertsList");
     box.innerHTML = "";
+    renderPermBanner("alertsPermBanner", HAS_APK() && !State.permAudit?.notifListener, "Enable Notification Access to capture all alerts live.", "notifListener", true);
     const list = mergedAlerts();
     for (const item of list) {
       addRowTo(box, item, (row) => ({
@@ -2144,8 +2687,22 @@
       if (act === "composeSms") return openComposeSmsSheet(item);
       if (act === "newContact") return openNewContactSheet(item);
       if (act === "pushCloudPeer") {
-        const r = await M().cloud?.pushToPeer?.(val, {});
+        const r = await M().cloud?.pushToPeer?.({ hostIp: val, port: 47896, token: activeTarget().token || "" });
         toast(r && r.ok ? "Cloud credentials pushed" : (r?.error || "Failed"));
+        return;
+      }
+      if (act === "delCallLog") {
+        const t = activeTarget();
+        const r = t.mode === "local"
+          ? await M().contactsStream?.deleteLocalCallLogs?.({ ids: [String(val)] })
+          : await M().contactsStream?.deleteRemoteCallLogs?.(t.hostIp, [String(val)], t.port || (t.mode === "cloud" ? 443 : 47896), t.token);
+        toast(r && r.ok ? "Call log deleted" : (r?.error || "Call log delete failed"));
+        await Actions.loadContacts(); renderPeople(); close();
+        return;
+      }
+      if (act === "setDefaultSms") {
+        const r = await M().smsStream?.requestDefaultSmsApp?.();
+        toast(r && r.ok ? "Default SMS role requested" : "Open Android Default Apps");
         return;
       }
       if (act === "appOp") {
@@ -2164,8 +2721,20 @@
         return;
       }
       if (act === "deleteSms") {
-        const res = await M().smsStream?.deleteLocal?.({ id: val });
-        toast(res && res.ok ? "SMS deleted" : (res?.error || "Android requires default SMS app role"));
+        const t = activeTarget();
+        const ids = val ? [String(val)] : [];
+        const res = t.mode === "local"
+          ? await M().smsStream?.deleteLocal?.({ ids })
+          : await M().smsStream?.deleteRemote?.(t.hostIp, { ids }, t.port || (t.mode === "cloud" ? 443 : 47896), t.token);
+        if (res && res.ok) {
+          toast("SMS deleted");
+          await Actions.loadMessages(); renderMessagesList(); close();
+        } else if (res && res.needsDefaultSmsRole) {
+          card(item, crumb("SMS Delete") + "<h2>Default SMS App Required</h2><p>Android only allows deleting SMS messages from the active default SMS app.</p>" +
+            actionBtn("Set ToolKit as Default SMS", "setDefaultSms", ""));
+        } else {
+          toast((res && res.error) || "SMS delete failed");
+        }
         return;
       }
       if (act === "copyText") {
@@ -2187,11 +2756,16 @@
         if (val === "Take screenshot") return Actions.takeScreenshot();
       }
       if (act === "tool:camera") {
-        if (val === "Capture photo") { const r = await M().camera?.capturePhoto?.(); toast(r && r.ok ? "Captured photo" : (r?.error || "Camera cancelled")); return; }
-        return toast("Opening camera on target");
+        if (val === "Capture back") return Actions.captureCamera({ lens: "back" });
+        if (val === "Capture front") return Actions.captureCamera({ lens: "front" });
+        if (val === "Capture on phone") return Actions.captureCamera({ lens: prefState["Front camera"] ? "front" : "back", ephemeral: true });
+        return Actions.captureCamera();
       }
       if (act === "tool:audio") {
-        return Actions.power(val === "Ring Find My Device" ? "Ring Find My Device" : "Stop alarm");
+        if (val === "Volume up") return Actions.adjustVol("up");
+        if (val === "Volume down") return Actions.adjustVol("down");
+        if (val === "Mute") return Actions.adjustVol("mute");
+        return Actions.power("Ring Location Alert");
       }
       if (act === "tool:record") {
         const t = activeTarget();
@@ -2445,6 +3019,8 @@
     renderMessagesList();
     renderPeople();
     renderAlerts();
+    renderHomeLocation();
+    renderHomeEphemeral();
 
     const saved = await Store.get("hosts_v3", null);
     if (saved && Array.isArray(saved.hosts)) {
@@ -2514,6 +3090,25 @@
       M().mutable?.onUpdateApplied?.((info) => {
         toast("ToolKit updated to v" + (info?.version || "latest"));
       });
+      M().cloud?.onStateSync?.((synced) => {
+        if (!synced || typeof synced !== "object") return;
+        const st = synced.state || synced;
+        if (st.deviceStates) State.deviceStates = Object.assign({}, State.deviceStates, st.deviceStates);
+        if (st.location && typeof st.location.lat === "number") State.location = st.location;
+        if (Array.isArray(st.hosts) && st.hosts.length) {
+          const merged = [{ id: "local", mode: "local", label: "This Phone", hostIp: "", token: "", port: 0 }, ...st.hosts];
+          State.hosts = merged;
+          renderPhones();
+        }
+        renderHomeLocation();
+        logDebug("cloud", "Remote state applied", "");
+      });
+      try {
+        const shared = await M().cloud?.getSharedState?.();
+        const st = shared && (shared.state || shared);
+        if (st && st.deviceStates) State.deviceStates = Object.assign({}, State.deviceStates, st.deviceStates);
+        if (st && st.location && typeof st.location.lat === "number") State.location = st.location;
+      } catch (e) {}
     }
 
     document.addEventListener("visibilitychange", () => {
