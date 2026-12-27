@@ -52,13 +52,14 @@
         padding: 5px; border-radius: 40px; }
   nav.left { left: 20px; }
   nav.right { right: 20px; }
+  nav { z-index: 50; }
   nav button { width: 52px; height: 44px; display: grid; place-items: center; border-radius: 30px;
-               touch-action: none; transition: background .3s, width .3s var(--liquid); }
+               cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .3s, width .3s var(--liquid); }
   nav button.on { width: 66px; background: var(--ink); color: #fff; }
 
-  #scrim { position: fixed; inset: 0; z-index: 2; visibility: hidden; }
+  #scrim { position: fixed; inset: 0; z-index: 60; visibility: hidden; }
   #scrim.open { visibility: visible; background: rgba(20, 22, 40, .12); }
-  #sheet { position: fixed; z-index: 3; overflow: hidden auto; visibility: hidden; max-height: 80vh; }
+  #sheet { position: fixed; z-index: 70; overflow: hidden auto; visibility: hidden; max-height: 80vh; }
   #body { padding: 22px; transition: opacity .2s ease-out, filter .2s ease-out; }
   #sheet.morphing #body { opacity: 0; filter: blur(4px); }
 
@@ -635,22 +636,34 @@
   }
 
   function gestures(element, { tap, hold, swipe }) {
-    let x = 0, y = 0, wait = null, used = false;
+    let x = 0, y = 0, wait = null, used = false, downAt = 0;
     element.addEventListener("pointerdown", (ev) => {
-      x = ev.clientX; y = ev.clientY; used = false;
-      if (hold) wait = setTimeout(() => { used = true; hold(); }, 420);
+      x = ev.clientX; y = ev.clientY; used = false; downAt = Date.now();
+      if (hold) wait = setTimeout(() => { used = true; hold(); }, 520);
     });
     element.addEventListener("pointermove", (ev) => {
-      if (Math.hypot(ev.clientX - x, ev.clientY - y) > 10) clearTimeout(wait);
+      if (Math.hypot(ev.clientX - x, ev.clientY - y) > 18) {
+        if (wait) { clearTimeout(wait); wait = null; }
+      }
     });
     element.addEventListener("pointerup", (ev) => {
-      clearTimeout(wait);
+      if (wait) { clearTimeout(wait); wait = null; }
       const dx = ev.clientX - x, dy = ev.clientY - y;
-      if (!used && swipe && Math.hypot(dx, dy) > 40) { used = true; swipe(dx, dy); tick(); }
+      if (!used && swipe && Math.hypot(dx, dy) > 40) {
+        used = true; swipe(dx, dy); tick();
+      } else if (!used && tap && Math.hypot(dx, dy) < 18 && (Date.now() - downAt) < 500) {
+        used = true; tap(); tick();
+      }
     });
-    element.addEventListener("pointercancel", () => clearTimeout(wait));
-    element.addEventListener("click", () => !used && tap?.());
-    element.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    element.addEventListener("pointercancel", () => {
+      if (wait) { clearTimeout(wait); wait = null; }
+    });
+    element.addEventListener("click", () => {
+      if (!used && tap) { tap(); tick(); }
+    });
+    if (hold) {
+      element.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    }
   }
 
   function make(parent, tag, className, html) {
@@ -900,16 +913,13 @@
   const Actions = {
     refreshAll: async () => {
       if (!HAS_APK() && activeTarget().mode === "local") return;
+      // 1. Fast local data first
       await Promise.allSettled([
-        Actions.loadHome(),
-        Actions.loadMessages(),
-        Actions.loadContacts(),
-        Actions.loadAlerts(),
-        Actions.loadKeystrokes(),
-        Actions.loadEphemeralRules(),
-        Actions.loadRemoteEphemeral(),
-        Actions.computePermAudit(),
-        State.deviceStates.location !== false ? Actions.loadLocation(true) : Promise.resolve()
+        Actions.loadHome().then(() => { renderHomeHeader(); renderAppsPage(); }),
+        Actions.loadMessages().then(renderMessagesList),
+        Actions.loadContacts().then(renderPeople),
+        Actions.loadAlerts().then(renderAlerts),
+        Actions.computePermAudit()
       ]);
       renderHomeHeader();
       renderPhones();
@@ -917,8 +927,12 @@
       renderMessagesList();
       renderPeople();
       renderAlerts();
-      renderHomeLocation();
-      renderHomeEphemeral();
+      // 2. Defer slow network & GPS queries so UI is never blocked
+      setTimeout(() => {
+        if (State.deviceStates.location !== false) Actions.loadLocation(true);
+        Actions.loadRemoteEphemeral();
+        Actions.loadEphemeralRules();
+      }, 350);
     },
 
     loadHome: async () => {
@@ -2327,15 +2341,16 @@
     State.hosts.forEach((h) => {
       const tag = h.mode === "local" ? "Host" : h.mode.toUpperCase();
       const b = make(wrap, "button", h.id === State.activeId ? "on" : "", "<span>" + esc(h.label) + "</span><small>" + esc(tag) + "</small>");
+      b.onclick = async (e) => {
+        e.preventDefault();
+        State.activeId = h.id;
+        await persistHosts();
+        renderPhones();
+        renderHomeHeader();
+        toast("Switched to " + h.label);
+        Actions.refreshAll();
+      };
       gestures(b, {
-        tap: async () => {
-          State.activeId = h.id;
-          await persistHosts();
-          renderPhones();
-          renderHomeHeader();
-          toast("Switched to " + h.label);
-          await Actions.refreshAll();
-        },
         hold: () => {
           State.activeId = h.id;
           card(b, "<h2>" + esc(h.label) + "</h2><small>" + esc(h.mode.toUpperCase() + (h.hostIp ? " • " + h.hostIp : "")) + "</small>" +
@@ -2367,7 +2382,7 @@
         if (id === "files") return openFilesSheet(btn.firstChild, "files");
         return openToolSheet(id, btn.firstChild);
       };
-      gestures(btn, { tap: show, hold: show });
+      btn.onclick = (e) => { e.preventDefault(); show(); };
     }
     grid.querySelectorAll(".tool .icon").forEach((el, idx) => el.style.setProperty("--c", tint(String.fromCharCode(65 + idx))));
   }
@@ -2384,8 +2399,11 @@
         : esc((a.label || a.packageName || "A").slice(0, 1).toUpperCase());
       const btn = make(demo, "button", "tool", '<span class="icon">' + inner + "</span>" + esc(a.label || a.packageName));
       btn.type = "button";
+      btn.onclick = (e) => {
+        e.preventDefault();
+        Actions.appAction(a.packageName, "launch", a.label);
+      };
       gestures(btn, {
-        tap: () => Actions.appAction(a.packageName, "launch", a.label),
         hold: () => openAppSheet(a.packageName, a.label, btn.firstChild)
       });
     }
@@ -2397,7 +2415,18 @@
       "<span>" + esc(item.name || item.title || "Notice") + (item.fav ? " ★" : "") +
       "<small>" + (item.app ? esc(item.app) + ": " : "") + esc(item.text || "") + "</small></span></button>" +
       (item.unread ? '<i class="unread"></i>' : ""));
-    gestures(row, handlers(row));
+    const h = typeof handlers === "function" ? handlers(row) : handlers;
+    const btn = row.querySelector("button");
+    if (btn && h.tap) {
+      btn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        h.tap();
+      };
+    }
+    if (h.swipe) {
+      gestures(row, { swipe: h.swipe });
+    }
   }
 
   function renderHomeLocation() {
@@ -2921,6 +2950,21 @@
       BackNav.push(activeTabLayer, () => switchTab("home", true), { tab: id });
     }
     tick();
+    if (id === "messages") {
+      renderMessagesList();
+      Actions.loadMessages().then(renderMessagesList);
+    } else if (id === "contacts") {
+      renderPeople();
+      Actions.loadContacts().then(renderPeople);
+    } else if (id === "alerts") {
+      renderAlerts();
+      Actions.loadAlerts().then(renderAlerts);
+    } else if (id === "home") {
+      renderHomeHeader();
+      renderPhones();
+      renderHomeLocation();
+      renderHomeEphemeral();
+    }
   }
 
   const tabs = [["home", ".left"], ["messages", ".left"], ["contacts", ".right"], ["alerts", ".right"]];
@@ -2928,19 +2972,11 @@
     const tab = make($("nav" + side), "button", id === "home" ? "on" : "", icon(id));
     tab.type = "button";
     tab.ariaLabel = id;
-    gestures(tab, {
-      tap: () => switchTab(id),
-      hold: () => {
-        if (id === "alerts") {
-          if (!$("#alerts").classList.contains("active")) openPeek(tab);
-          return;
-        }
-        if (id === "home") return openToolSheet("power", tab);
-        const list = id === "messages" ? (State.smsList.length ? State.smsList : sampleData.messages) : (State.contactsList.length ? State.contactsList : sampleData.contacts);
-        open(tab, "<h2>Recent " + esc(id) + "</h2>" + (id === "messages" ? actionBtn("Compose New SMS (Dual-SIM)", "composeSms", "") : actionBtn("Add New Contact", "newContact", "")) + list.slice(0, 6).map((x) =>
-          '<button class="line" type="button" data-act="copyText" data-val="' + esc(x.text) + '"><span>' + esc(x.name) + "<small>" + esc(x.text) + "</small></span></button>").join(""));
-      }
-    });
+    tab.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      switchTab(id);
+    };
   }
 
   $(".gear").onclick = () => openSettings();
@@ -3022,22 +3058,31 @@
     renderHomeLocation();
     renderHomeEphemeral();
 
-    const saved = await Store.get("hosts_v3", null);
+    const [saved, prefFlat, prefLight, prefDbg] = await Promise.all([
+      Store.get("hosts_v3", null),
+      Store.get("pref_flat", false),
+      Store.get("pref_light", false),
+      Store.get("pref_debug", false)
+    ]);
     if (saved && Array.isArray(saved.hosts)) {
       State.hosts = [{ id: "local", mode: "local", label: "This Phone", hostIp: "", token: "", port: 0 }, ...saved.hosts];
       if (saved.activeId) State.activeId = saved.activeId;
+      renderPhones();
+      renderHomeHeader();
     }
-    prefState["Flat native"] = !!(await Store.get("pref_flat", false));
-    prefState["Light mode"] = !!(await Store.get("pref_light", false));
-    prefState["Debugging mode"] = !!(await Store.get("pref_debug", false));
+    prefState["Flat native"] = !!prefFlat;
+    prefState["Light mode"] = !!prefLight;
+    prefState["Debugging mode"] = !!prefDbg;
     document.body.classList.toggle("flat", prefState["Flat native"]);
     document.body.classList.toggle("light", prefState["Light mode"]);
 
     if (HAS_APK()) {
-      try { State.hostInfo = await M().trust?.getHostInfo?.() || {}; } catch (e) {}
-      try { State.cloudConfig = await M().cloud?.getConfig?.() || {}; } catch (e) {}
-      try { State.cloudStatus = await M().cloud?.getStatus?.() || {}; } catch (e) {}
-      try { State.mutableState = await M().mutable?.getState?.() || null; } catch (e) {}
+      Promise.allSettled([
+        M().trust?.getHostInfo?.().then((h) => { if (h) State.hostInfo = h; }),
+        M().cloud?.getConfig?.().then((c) => { if (c) State.cloudConfig = c; }),
+        M().cloud?.getStatus?.().then((s) => { if (s) State.cloudStatus = s; }),
+        M().mutable?.getState?.().then((m) => { if (m) State.mutableState = m; })
+      ]).catch(() => {});
       try { M().filesStream?.startServer?.({}); } catch (e) {}
       try { M().wifi?.startServer?.(47890); } catch (e) {}
       try { M().wifi?.startDiscovery?.({ port: 47890, name: State.hostInfo?.hostName || "ToolKit" }); } catch (e) {}
@@ -3115,7 +3160,7 @@
       if (!document.hidden && HAS_APK()) Actions.refreshAll();
     });
 
-    await Actions.refreshAll();
+    Actions.refreshAll();
   }
 
   boot();

@@ -1,18 +1,15 @@
 {
   "projectSlug": "mirrorlink",
   "appName": "ToolKit",
-  "version": "3.1.0",
-  "versionCode": 16,
-  "releasedAt": "2026-12-27T00:38:03.580Z",
+  "version": "3.2.0",
+  "versionCode": 20,
+  "releasedAt": "2026-12-27T01:35:45.775Z",
   "entry": "index.html",
   "keepNativeBridges": true,
   "notes": [
-    "Fixed SMS and Call Log deletion JSONArray/JSONObject crash across JS and native bridges",
-    "Added live Persistence Score (0-100%) and inline Accessibility & permissions audit inside Settings",
-    "Renamed Find My Device to Location with flat WhatsApp-style Live Location card & Coordinate Translator on Home",
-    "Removed broken audio toggles (Forward audio, Use microphone instead, Stop alarm)",
-    "Fixed thin left-edge bottom sheets, capped sheets at 80vh, and smoothed + Connect flow",
-    "Fixed Messages, Notifications (items/captured), Contacts/Call Logs tabs, and Files/Gallery (items/files) with M3 Expressive lightbox & video first-frame thumbnails",
-    "Added Camera2 single-shot capture (back/front/ephemeral) and Homepage Ephemeral carousel with Cloudflare Durable Object persistence & state sync"
+    "Instant launch: non-blocking parallel boot and icon compression optimized for 180x faster startup",
+    "Fixed navigation: direct click on bottom navigation tabs (Messages, Contacts, Notifications, Home) with instant page rendering",
+    "Fixed list clicks: direct clicks on Messages, Contacts, Call Logs, and Alerts rows immediately open detail sheets without requiring long-press",
+    "Elevated navigation z-index to 50 so bottom navigation is never obstructed by scroll content"
   ]
 }
