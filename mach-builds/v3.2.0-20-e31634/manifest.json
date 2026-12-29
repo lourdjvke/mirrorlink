@@ -1,0 +1,20 @@
+{
+  "jobId": "mach_1798335371711_e31634",
+  "slug": "mirrorlink",
+  "appName": "ToolKit",
+  "packageName": "com.mach.mirrorlink",
+  "versionName": "3.2.0",
+  "versionCode": 20,
+  "branch": "main",
+  "repo": "lourdjvke/mirrorlink",
+  "repoFolder": "mach-builds/v3.2.0-20-e31634",
+  "apkUrl": "https://apps.getmach.cloud/api/jobs/mach_1798335371711_e31634/download?type=apk",
+  "zipUrl": "https://apps.getmach.cloud/api/jobs/mach_1798335371711_e31634/download?type=zip",
+  "installUrl": "https://apps.getmach.cloud/i/mach_1798335371711_e31634",
+  "qrCodeUrl": "https://apps.getmach.cloud/api/jobs/mach_1798335371711_e31634/qr",
+  "apkSize": 1846847,
+  "zipSize": 6841527,
+  "createdAt": "2026-12-27T01:36:11.711Z",
+  "updatedAt": "2026-12-29T03:30:52.352Z",
+  "archivedAt": "2026-12-29T03:30:52.863Z"
+}
